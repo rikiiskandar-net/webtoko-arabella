@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Package, Tags, LogOut, Settings, Shield, ImageIcon, ClipboardList, Menu, X, Info, FolderOpen, Users, User, HelpCircle, ChevronLeft, ChevronRight, Moon, Sun, BookOpen, HardHat } from "lucide-react";
+import { LayoutDashboard, Package, Tags, LogOut, Settings, Shield, ImageIcon, ClipboardList, Menu, X, Info, FolderOpen, Users, User, HelpCircle, ChevronLeft, ChevronRight, Moon, Sun, BookOpen, HardHat, Lock } from "lucide-react";
 import AuthGuard from "@/components/AuthGuard";
 import { useSession } from "@/lib/SessionContext";
 import { useTheme } from "@/components/ThemeProvider";
@@ -163,6 +163,9 @@ function AdminContent({ children, onToggleSidebar, router }) {
               </div>
               <Link href="/dashboard/settings" className={styles.dropdownItem}>
                 <User size={18} /> Profil Saya
+              </Link>
+              <Link href="/dashboard/privateroom" className={styles.dropdownItem}>
+                <Lock size={18} /> privateroom
               </Link>
               <Link href="#" className={styles.dropdownItem}>
                 <HelpCircle size={18} /> Pusat Bantuan
