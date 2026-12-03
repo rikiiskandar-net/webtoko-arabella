@@ -18,6 +18,7 @@ import {
   Server,
   Database,
   RefreshCw,
+  Wrench,
 } from "lucide-react";
 import { useSession } from "@/lib/SessionContext";
 import styles from "./PrivateRoom.module.css";
@@ -521,13 +522,34 @@ export default function PrivateRoomPage() {
           </div>
         </Link>
 
+        <Link href="/dashboard/privateroom/tools" className={`${styles.dossierCard} ${styles.toolsCard}`}>
+          <div className={styles.dossierTop}>
+            <div className={`${styles.dossierIconBox} ${styles.tools}`}>
+              <Wrench size={26} />
+            </div>
+            <span className={`${styles.modTag} ${styles.live} ${styles.mono}`}>
+              MOD-02 // TACTICAL TOOLS
+            </span>
+          </div>
+          <div className={styles.dossierBody}>
+            <h2>Tools</h2>
+            <p>
+              Pusat utilitas &amp; berbagai tools internal khusus admin Dapur Arabella.
+            </p>
+          </div>
+          <div className={`${styles.dossierFooter} ${styles.mono}`}>
+            <span>OPEN TOOLS</span>
+            <ArrowRight size={16} className={styles.dossierArrow} />
+          </div>
+        </Link>
+
         <Link href="/dashboard/accounts" className={styles.dossierCard}>
           <div className={styles.dossierTop}>
             <div className={`${styles.dossierIconBox} ${styles.account}`}>
               <KeyRound size={26} />
             </div>
             <span className={`${styles.modTag} ${styles.live} ${styles.mono}`}>
-              MOD-02 // VAULT ACTIVE
+              MOD-03 // VAULT ACTIVE
             </span>
           </div>
           <div className={styles.dossierBody}>

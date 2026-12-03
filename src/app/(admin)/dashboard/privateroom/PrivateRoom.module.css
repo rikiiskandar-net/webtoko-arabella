@@ -517,6 +517,11 @@
   box-shadow: 0 20px 36px -12px rgba(99, 102, 241, 0.2);
 }
 
+.dossierCard.toolsCard:hover {
+  border-color: rgba(245, 158, 11, 0.6);
+  box-shadow: 0 20px 36px -12px rgba(245, 158, 11, 0.2);
+}
+
 .dossierTop {
   display: flex;
   align-items: flex-start;
@@ -543,6 +548,11 @@
 .dossierIconBox.notes {
   background: linear-gradient(135deg, #4F46E5, #2563EB);
   box-shadow: 0 10px 22px -6px rgba(79, 70, 229, 0.55);
+}
+
+.dossierIconBox.tools {
+  background: linear-gradient(135deg, #F59E0B, #EA580C);
+  box-shadow: 0 10px 22px -6px rgba(245, 158, 11, 0.55);
 }
 
 .dossierIconBox.account {
