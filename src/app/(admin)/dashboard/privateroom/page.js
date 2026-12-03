@@ -499,10 +499,9 @@ export default function PrivateRoomPage() {
 
       {/* Tactical Launcher Grid: Notes & Account */}
       <div className={styles.launcherGrid}>
-        <button
-          type="button"
+        <Link
+          href="/dashboard/privateroom/notes"
           className={`${styles.dossierCard} ${styles.notesCard}`}
-          onClick={() => setNotesPreviewOpen(true)}
         >
           <div className={styles.dossierTop}>
             <div className={`${styles.dossierIconBox} ${styles.notes}`}>
@@ -520,7 +519,7 @@ export default function PrivateRoomPage() {
             <span>OPEN DOSSIER</span>
             <ArrowRight size={16} className={styles.dossierArrow} />
           </div>
-        </button>
+        </Link>
 
         <Link href="/dashboard/accounts" className={styles.dossierCard}>
           <div className={styles.dossierTop}>

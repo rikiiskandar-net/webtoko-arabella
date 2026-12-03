@@ -388,3 +388,21 @@ model FamilyAsset {
 
   @@index([category])
 }
+
+// ==========================================
+// PRIVATE ROOM NOTES
+// ==========================================
+
+model PrivateNote {
+  id        String   @id @default(uuid())
+  title     String
+  category  String   @default("Umum")
+  content   String   @default("") @db.Text
+  isDone    Boolean  @default(false)
+  createdBy String?  @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([category])
+  @@index([isDone])
+}
