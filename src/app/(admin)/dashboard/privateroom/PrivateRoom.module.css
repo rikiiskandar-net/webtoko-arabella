@@ -1,28 +1,25 @@
 /* ==========================================
-   OBSIDIAN SECRET AGENT COMMAND CENTER
+   PRIVATE INTELLIGENCE COMMAND CENTER
    ========================================== */
 .commandShell {
   position: relative;
   min-height: calc(100vh - 110px);
-  border-radius: 1.5rem;
-  padding: 1.5rem;
+  border-radius: 1.35rem;
+  padding: 1.25rem;
   color: #E2E8F0;
   background-color: #05080F;
   background-image:
-    radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.08), transparent 40%),
-    radial-gradient(circle at 85% 10%, rgba(239, 68, 68, 0.08), transparent 35%),
-    radial-gradient(circle at 50% 90%, rgba(6, 182, 212, 0.07), transparent 45%),
-    linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+    radial-gradient(circle at 12% 12%, rgba(16, 185, 129, 0.08), transparent 40%),
+    radial-gradient(circle at 88% 10%, rgba(59, 130, 246, 0.09), transparent 38%),
+    radial-gradient(circle at 50% 90%, rgba(6, 182, 212, 0.06), transparent 45%),
+    linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 28px 28px;
   border: 1px solid rgba(148, 163, 184, 0.16);
-  box-shadow:
-    0 25px 50px -12px rgba(0, 0, 0, 0.65),
-    inset 0 0 80px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65), inset 0 0 80px rgba(0, 0, 0, 0.55);
   display: flex;
   flex-direction: column;
-  gap: 1.35rem;
-  overflow: hidden;
+  gap: 1rem;
 }
 
 .mono {
@@ -43,14 +40,12 @@
 .lockCard {
   width: 100%;
   max-width: 420px;
-  background: rgba(10, 15, 28, 0.92);
+  background: rgba(10, 15, 28, 0.94);
   backdrop-filter: blur(20px);
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  border: 1px solid rgba(239, 68, 68, 0.32);
   border-radius: 1.25rem;
   padding: 1.75rem 1.5rem 2rem;
-  box-shadow:
-    0 24px 48px -12px rgba(0, 0, 0, 0.8),
-    0 0 32px -8px rgba(239, 68, 68, 0.2);
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.8);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -60,9 +55,6 @@
 
 .lockCard.granted {
   border-color: rgba(16, 185, 129, 0.65);
-  box-shadow:
-    0 24px 48px -12px rgba(0, 0, 0, 0.8),
-    0 0 40px -6px rgba(16, 185, 129, 0.35);
 }
 
 .lockCard.shake {
@@ -76,23 +68,7 @@
   40%, 60% { transform: translateX(6px); }
 }
 
-.warningBanner {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  padding: 0.45rem 0.75rem;
-  border-radius: 0.5rem;
-  background: rgba(239, 68, 68, 0.12);
-  border: 1px solid rgba(239, 68, 68, 0.35);
-  color: #FCA5A5;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
+.warningBanner,
 .grantedBanner {
   width: 100%;
   display: flex;
@@ -101,33 +77,40 @@
   gap: 0.45rem;
   padding: 0.45rem 0.75rem;
   border-radius: 0.5rem;
-  background: rgba(16, 185, 129, 0.14);
-  border: 1px solid rgba(16, 185, 129, 0.45);
-  color: #6EE7B7;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
+.warningBanner {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #FCA5A5;
+}
+
+.grantedBanner {
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #6EE7B7;
+}
+
 .lockIconRing {
-  width: 62px;
-  height: 62px;
-  border-radius: 1.15rem;
+  width: 60px;
+  height: 60px;
+  border-radius: 1.1rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(245, 158, 11, 0.15));
+  background: rgba(239, 68, 68, 0.15);
   border: 1px solid rgba(239, 68, 68, 0.45);
   color: #F87171;
-  box-shadow: 0 0 24px rgba(239, 68, 68, 0.2);
 }
 
 .lockIconRing.grantedIcon {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(6, 182, 212, 0.2));
+  background: rgba(16, 185, 129, 0.2);
   border-color: rgba(16, 185, 129, 0.6);
   color: #34D399;
-  box-shadow: 0 0 28px rgba(16, 185, 129, 0.35);
 }
 
 .lockTitle {
@@ -135,7 +118,6 @@
   font-weight: 700;
   color: #F8FAFC;
   margin: 0;
-  letter-spacing: 0.02em;
 }
 
 .lockSubtitle {
@@ -165,14 +147,12 @@
 .pinDot.filled {
   border-color: #10B981;
   background: #10B981;
-  transform: scale(1.12);
   box-shadow: 0 0 12px rgba(16, 185, 129, 0.65);
 }
 
 .pinDot.error {
   border-color: #EF4444;
   background: #EF4444;
-  box-shadow: 0 0 12px rgba(239, 68, 68, 0.65);
 }
 
 .errorText {
@@ -191,7 +171,7 @@
 }
 
 .numBtn {
-  height: 52px;
+  height: 50px;
   border-radius: 0.85rem;
   border: 1px solid rgba(148, 163, 184, 0.18);
   background: rgba(15, 23, 42, 0.85);
@@ -202,18 +182,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
-  user-select: none;
 }
 
 .numBtn:hover {
   background: rgba(16, 185, 129, 0.12);
   border-color: rgba(16, 185, 129, 0.45);
   color: #34D399;
-}
-
-.numBtn:active {
-  transform: scale(0.95);
 }
 
 .numBtn.utility {
@@ -225,12 +199,6 @@
   background: linear-gradient(135deg, #059669, #0891B2);
   color: #FFFFFF;
   border-color: transparent;
-  box-shadow: 0 6px 16px -4px rgba(16, 185, 129, 0.45);
-}
-
-.numBtn.submit:hover {
-  filter: brightness(1.1);
-  color: #FFFFFF;
 }
 
 .numBtn.submit:disabled {
@@ -245,53 +213,67 @@
 }
 
 /* ==========================================
-   COMMAND TELEMETRY TOP BAR
+   1. COMMAND HEADER
    ========================================== */
-.commandBar {
+.commandHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.85rem;
-  padding: 0.85rem 1.15rem;
-  border-radius: 0.9rem;
-  background: rgba(10, 15, 28, 0.88);
-  border: 1px solid rgba(16, 185, 129, 0.22);
+  padding: 0.9rem 1.2rem;
+  border-radius: 1rem;
+  background: rgba(10, 15, 28, 0.92);
+  border: 1px solid rgba(6, 182, 212, 0.28);
 }
 
-.commandLeft {
+.headerIdentity {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.headerIconBox {
+  width: 40px;
+  height: 40px;
+  border-radius: 0.75rem;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(6, 182, 212, 0.2));
+  border: 1px solid rgba(6, 182, 212, 0.45);
+  color: #67E8F9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.headerTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #F8FAFC;
+}
+
+.headerSubRow {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 0.55rem;
+  margin-top: 0.2rem;
 }
 
-.classifiedTag {
+.statusBadge {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.3rem 0.65rem;
-  border-radius: 0.45rem;
-  background: rgba(239, 68, 68, 0.14);
-  border: 1px solid rgba(239, 68, 68, 0.35);
-  color: #FCA5A5;
+  gap: 0.35rem;
   font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-}
-
-.liveIndicator {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.74rem;
-  color: #6EE7B7;
-  font-weight: 600;
+  color: #34D399;
 }
 
 .pulseDot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 9999px;
   background: #10B981;
   box-shadow: 0 0 8px #10B981;
@@ -299,15 +281,15 @@
 }
 
 @keyframes pulseGlow {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.85); }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
 }
 
-.clockPill {
-  font-size: 0.75rem;
+.metaPill {
+  font-size: 0.7rem;
   color: #94A3B8;
-  padding: 0.28rem 0.6rem;
-  border-radius: 0.45rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 0.4rem;
   background: rgba(15, 23, 42, 0.9);
   border: 1px solid rgba(148, 163, 184, 0.16);
 }
@@ -323,9 +305,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.45rem 0.8rem;
+  padding: 0.44rem 0.78rem;
   border-radius: 0.55rem;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
   border: 1px solid rgba(148, 163, 184, 0.22);
@@ -343,7 +325,6 @@
   background: rgba(239, 68, 68, 0.16);
   border-color: rgba(239, 68, 68, 0.45);
   color: #FCA5A5;
-  letter-spacing: 0.05em;
 }
 
 .cmdBtn.lockdown:hover {
@@ -352,43 +333,232 @@
 }
 
 /* ==========================================
-   EDITABLE MINI AGENT ID CARD
+   2. ASYMMETRIC COMMAND CENTER GRID
    ========================================== */
-.agentCard {
+.asymmetricGrid {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.leftColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.rightColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* 4. PRIMARY MODULE (Intel Notes - Large) */
+.primaryModule {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.6rem;
+  border-radius: 1.15rem;
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(10, 15, 28, 0.98));
+  border: 1px solid rgba(59, 130, 246, 0.38);
+  box-shadow: 0 16px 36px -14px rgba(37, 99, 235, 0.25);
+  text-decoration: none;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  flex: 1;
+}
+
+.primaryModule:hover {
+  transform: translateY(-3px);
+  border-color: rgba(96, 165, 250, 0.7);
+  box-shadow: 0 20px 40px -12px rgba(37, 99, 235, 0.35);
+}
+
+.moduleTopRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.primaryIconBox {
+  width: 58px;
+  height: 58px;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, #2563EB, #06B6D4);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 24px -6px rgba(37, 99, 235, 0.55);
+}
+
+.moduleIdTag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 0.26rem 0.62rem;
+  border-radius: 0.45rem;
+  background: rgba(59, 130, 246, 0.16);
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  color: #93C5FD;
+}
+
+.primaryBody h2 {
+  margin: 0 0 0.45rem;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #F8FAFC;
+}
+
+.primaryBody p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #94A3B8;
+  line-height: 1.6;
+  max-width: 540px;
+}
+
+.primaryFooter {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 1.15rem;
-  padding: 1.15rem 1.35rem;
-  border-radius: 1.1rem;
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(10, 15, 28, 0.96));
-  border: 1px solid rgba(6, 182, 212, 0.28);
-  box-shadow:
-    0 12px 28px -10px rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
 }
 
-.agentIdentity {
+.docMetricPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #6EE7B7;
+  padding: 0.32rem 0.75rem;
+  border-radius: 9999px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.openCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #67E8F9;
+}
+
+.primaryModule:hover .ctaArrow {
+  transform: translateX(4px);
+}
+
+.ctaArrow {
+  transition: transform 0.2s ease;
+}
+
+/* 5. SECONDARY MODULES (Tools & Secure Vault) */
+.secondaryGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.secondaryModule {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.9rem;
+  padding: 1.2rem;
+  border-radius: 1rem;
+  background: rgba(10, 15, 28, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  text-decoration: none;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.secondaryModule:hover {
+  transform: translateY(-3px);
+  border-color: rgba(16, 185, 129, 0.55);
+}
+
+.secondaryIconBox {
+  width: 44px;
+  height: 44px;
+  border-radius: 0.8rem;
   display: flex;
   align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+}
+
+.secondaryIconBox.tools {
+  background: linear-gradient(135deg, #0284C7, #06B6D4);
+}
+
+.secondaryIconBox.vault {
+  background: linear-gradient(135deg, #059669, #10B981);
+}
+
+.secondaryBody h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #F8FAFC;
+}
+
+.secondaryBody p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #94A3B8;
+  line-height: 1.45;
+}
+
+/* 3. OPERATOR IDENTIFICATION PANEL */
+.operatorPanel {
+  border-radius: 1.15rem;
+  padding: 1.25rem;
+  background: rgba(10, 15, 28, 0.94);
+  border: 1px solid rgba(6, 182, 212, 0.3);
+  display: flex;
+  flex-direction: column;
   gap: 1rem;
-  min-width: 0;
+}
+
+.panelHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #94A3B8;
+  text-transform: uppercase;
+}
+
+.operatorProfileRow {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
 }
 
 .agentPhotoBox {
-  width: 66px;
-  height: 66px;
-  border-radius: 0.95rem;
+  width: 64px;
+  height: 64px;
+  border-radius: 0.9rem;
   overflow: hidden;
   border: 2px solid rgba(16, 185, 129, 0.55);
-  background: linear-gradient(135deg, #0F172A, #1E293B);
+  background: #0F172A;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 0 20px -4px rgba(16, 185, 129, 0.35);
 }
 
 .agentPhotoImg {
@@ -398,298 +568,161 @@
 }
 
 .agentMonogram {
-  font-size: 1.45rem;
+  font-size: 1.4rem;
   font-weight: 800;
   color: #34D399;
 }
 
-.agentMeta {
-  display: flex;
-  flex-direction: column;
-  gap: 0.22rem;
-  min-width: 0;
-}
-
-.agentCodeRow {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-}
-
-.agentCodeBadge {
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #67E8F9;
-  background: rgba(6, 182, 212, 0.14);
-  border: 1px solid rgba(6, 182, 212, 0.35);
-  padding: 0.16rem 0.5rem;
-  border-radius: 0.35rem;
-}
-
-.agentRoleBadge {
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: #FCD34D;
-  background: rgba(245, 158, 11, 0.14);
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  padding: 0.16rem 0.5rem;
-  border-radius: 0.35rem;
-  text-transform: uppercase;
-}
-
 .agentName {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   font-weight: 700;
   color: #F8FAFC;
-  letter-spacing: -0.01em;
 }
 
-.agentTitle {
-  margin: 0;
-  font-size: 0.82rem;
+.agentCodename {
+  margin: 0.18rem 0 0;
+  font-size: 0.76rem;
   color: #94A3B8;
 }
 
-.agentRight {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.editIdBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.5rem 0.9rem;
-  border-radius: 0.6rem;
-  background: rgba(6, 182, 212, 0.12);
-  border: 1px solid rgba(6, 182, 212, 0.38);
-  color: #67E8F9;
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.18s ease;
-}
-
-.editIdBtn:hover {
-  background: rgba(6, 182, 212, 0.22);
-  transform: translateY(-1px);
-}
-
-/* ==========================================
-   TACTICAL LAUNCHER GRID (NOTES & ACCOUNT)
-   ========================================== */
-.launcherGrid {
+.operatorMetaGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 1.15rem;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
 }
 
-.dossierCard {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 1.2rem;
-  padding: 1.5rem;
-  border-radius: 1.15rem;
-  background: rgba(10, 15, 28, 0.9);
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.55);
-  text-decoration: none;
-  text-align: left;
-  cursor: pointer;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+.metaCell {
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.65rem;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.14);
 }
 
-.dossierCard:hover {
-  transform: translateY(-4px);
-  border-color: rgba(16, 185, 129, 0.55);
-  box-shadow: 0 20px 36px -12px rgba(16, 185, 129, 0.18);
-}
-
-.dossierCard.notesCard:hover {
-  border-color: rgba(99, 102, 241, 0.6);
-  box-shadow: 0 20px 36px -12px rgba(99, 102, 241, 0.2);
-}
-
-.dossierCard.toolsCard:hover {
-  border-color: rgba(245, 158, 11, 0.6);
-  box-shadow: 0 20px 36px -12px rgba(245, 158, 11, 0.2);
-}
-
-.dossierTop {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.dossierIconBox {
-  width: 54px;
-  height: 54px;
-  border-radius: 0.95rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #FFFFFF;
-  flex-shrink: 0;
-  transition: transform 0.2s ease;
-}
-
-.dossierCard:hover .dossierIconBox {
-  transform: scale(1.06);
-}
-
-.dossierIconBox.notes {
-  background: linear-gradient(135deg, #4F46E5, #2563EB);
-  box-shadow: 0 10px 22px -6px rgba(79, 70, 229, 0.55);
-}
-
-.dossierIconBox.tools {
-  background: linear-gradient(135deg, #F59E0B, #EA580C);
-  box-shadow: 0 10px 22px -6px rgba(245, 158, 11, 0.55);
-}
-
-.dossierIconBox.account {
-  background: linear-gradient(135deg, #059669, #0891B2);
-  box-shadow: 0 10px 22px -6px rgba(16, 185, 129, 0.55);
-}
-
-.modTag {
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  padding: 0.25rem 0.6rem;
-  border-radius: 0.4rem;
-  background: rgba(99, 102, 241, 0.15);
-  border: 1px solid rgba(99, 102, 241, 0.35);
-  color: #A5B4FC;
-}
-
-.modTag.live {
-  background: rgba(16, 185, 129, 0.15);
-  border-color: rgba(16, 185, 129, 0.4);
-  color: #6EE7B7;
-}
-
-.dossierBody h2 {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: #F8FAFC;
-  margin: 0 0 0.35rem;
-}
-
-.dossierBody p {
-  font-size: 0.85rem;
-  color: #94A3B8;
-  margin: 0;
-  line-height: 1.55;
-}
-
-.dossierFooter {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 0.85rem;
-  border-top: 1px solid rgba(148, 163, 184, 0.14);
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #67E8F9;
-}
-
-.dossierArrow {
-  transition: transform 0.2s ease;
-}
-
-.dossierCard:hover .dossierArrow {
-  transform: translateX(4px);
-}
-
-/* ==========================================
-   SERVER & DATABASE TELEMETRY PANEL
-   ========================================== */
-.telemetryPanel {
-  border-radius: 1.1rem;
-  padding: 1.15rem 1.35rem;
-  background: rgba(10, 15, 28, 0.88);
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-}
-
-.telemetryHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
-.telemetryTitle {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: #CBD5E1;
+.metaCellLabel {
+  display: block;
+  font-size: 0.65rem;
+  color: #64748B;
   text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.metaCellValue {
+  display: block;
+  margin-top: 0.18rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #E2E8F0;
+}
+
+.metaCellValue.verified {
+  color: #34D399;
+}
+
+/* 6. OPERATIONAL TELEMETRY PANEL */
+.telemetryPanel {
+  border-radius: 1.15rem;
+  padding: 1.25rem;
+  background: rgba(10, 15, 28, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  flex: 1;
 }
 
 .telemetryGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
 }
 
 .telemetryMetric {
-  padding: 0.8rem 0.95rem;
-  border-radius: 0.75rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 0.7rem;
   background: rgba(15, 23, 42, 0.85);
   border: 1px solid rgba(148, 163, 184, 0.12);
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.22rem;
 }
 
 .metricLabel {
-  font-size: 0.68rem;
+  font-size: 0.65rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   color: #64748B;
   text-transform: uppercase;
 }
 
 .metricValue {
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   font-weight: 700;
   color: #F8FAFC;
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
 }
 
-.metricValue.ok {
-  color: #34D399;
+.metricValue.ok { color: #34D399; }
+.metricValue.warn { color: #F87171; }
+
+/* 7. OPERATIONAL EVENT LOG */
+.eventLogPanel {
+  border-radius: 1.1rem;
+  padding: 1rem 1.25rem;
+  background: rgba(10, 15, 28, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
-.metricValue.warn {
-  color: #F87171;
+.logTableWrap {
+  overflow-x: auto;
+}
+
+.logTable {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 520px;
+}
+
+.logTable th {
+  text-align: left;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748B;
+  padding: 0.45rem 0.65rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.logTable td {
+  padding: 0.52rem 0.65rem;
+  font-size: 0.8rem;
+  color: #CBD5E1;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+}
+
+.logStatus {
+  display: inline-block;
+  padding: 0.14rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: rgba(16, 185, 129, 0.15);
+  color: #6EE7B7;
 }
 
 /* ==========================================
-   MODALS
+   MODALS & COMMAND PALETTE (CTRL + K)
    ========================================== */
 .modalOverlay {
   position: fixed;
   inset: 0;
-  background: rgba(2, 6, 23, 0.75);
+  background: rgba(2, 6, 23, 0.78);
   backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
@@ -703,14 +736,70 @@
   max-width: 440px;
   background: #0F172A;
   border: 1px solid rgba(148, 163, 184, 0.25);
-  border-radius: 1.15rem;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
+  border-radius: 1.1rem;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
   overflow: hidden;
   color: #F8FAFC;
 }
 
+.paletteModal {
+  max-width: 520px;
+}
+
+.paletteSearchRow {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.9rem 1.15rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.paletteSearchRow input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: #F8FAFC;
+  font-size: 0.95rem;
+}
+
+.paletteList {
+  padding: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.paletteItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.6rem;
+  border: none;
+  background: transparent;
+  color: #E2E8F0;
+  font-size: 0.86rem;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+}
+
+.paletteItem:hover {
+  background: rgba(59, 130, 246, 0.18);
+  color: #FFFFFF;
+}
+
+.paletteItemLeft {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
 .modalHeader {
-  padding: 1.1rem 1.35rem;
+  padding: 1rem 1.3rem;
   border-bottom: 1px solid rgba(148, 163, 184, 0.16);
   display: flex;
   align-items: center;
@@ -721,7 +810,6 @@
   margin: 0;
   font-size: 1rem;
   font-weight: 700;
-  color: #F8FAFC;
 }
 
 .closeBtn {
@@ -730,29 +818,16 @@
   color: #94A3B8;
   cursor: pointer;
   padding: 0.25rem;
-  border-radius: 0.4rem;
   display: flex;
-}
-
-.closeBtn:hover {
-  background: rgba(148, 163, 184, 0.14);
-  color: #FFFFFF;
 }
 
 .modalBody {
-  padding: 1.35rem;
+  padding: 1.25rem;
   display: flex;
   flex-direction: column;
-  gap: 0.95rem;
-  max-height: 72vh;
+  gap: 0.9rem;
+  max-height: 70vh;
   overflow-y: auto;
-}
-
-.modalBody p {
-  margin: 0;
-  font-size: 0.875rem;
-  color: #CBD5E1;
-  line-height: 1.55;
 }
 
 .formGroup {
@@ -777,11 +852,6 @@
   outline: none;
 }
 
-.formGroup input:focus {
-  border-color: #06B6D4;
-  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15);
-}
-
 .photoEditRow {
   display: flex;
   align-items: center;
@@ -800,7 +870,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  padding: 0.48rem 0.75rem;
+  padding: 0.45rem 0.75rem;
   border-radius: 0.5rem;
   background: rgba(6, 182, 212, 0.14);
   border: 1px solid rgba(6, 182, 212, 0.4);
@@ -826,7 +896,7 @@
 }
 
 .modalFooter {
-  padding: 0.95rem 1.35rem;
+  padding: 0.9rem 1.3rem;
   border-top: 1px solid rgba(148, 163, 184, 0.16);
   background: rgba(5, 8, 15, 0.75);
   display: flex;
@@ -856,13 +926,21 @@
   cursor: pointer;
 }
 
+@media (max-width: 1024px) {
+  .asymmetricGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 640px) {
   .commandShell {
-    padding: 1rem;
+    padding: 0.9rem;
     border-radius: 1rem;
   }
 
-  .agentCard {
-    padding: 1rem;
+  .secondaryGrid,
+  .telemetryGrid,
+  .operatorMetaGrid {
+    grid-template-columns: 1fr;
   }
 }

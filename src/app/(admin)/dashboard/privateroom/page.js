@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Lock,
   ShieldAlert,
@@ -19,6 +20,9 @@ import {
   Database,
   RefreshCw,
   Wrench,
+  Terminal,
+  Search,
+  Activity,
 } from "lucide-react";
 import { useSession } from "@/lib/SessionContext";
 import styles from "./PrivateRoom.module.css";
@@ -48,7 +52,6 @@ function compressImageToDataUrl(file) {
         canvas.width = size;
         canvas.height = size;
         const ctx = canvas.getContext("2d");
-
         const minSide = Math.min(img.width, img.height);
         const sx = (img.width - minSide) / 2;
         const sy = (img.height - minSide) / 2;
@@ -65,6 +68,7 @@ function compressImageToDataUrl(file) {
 
 export default function PrivateRoomPage() {
   const session = useSession();
+  const router = useRouter();
 
   const [ready, setReady] = useState(false);
   const [hasPin, setHasPin] = useState(false);
@@ -81,32 +85,40 @@ export default function PrivateRoomPage() {
   // Live clock
   const [clockText, setClockText] = useState("");
 
-  // Editable Mini Agent ID Card
+  // Editable Operator Profile
   const [agentProfile, setAgentProfile] = useState({
     name: "",
-    codename: "CHIEF OPERATOR // FULL INFRASTRUCTURE CONTROL",
+    codename: "CHIEF OPERATOR",
     agentId: "AGENT-01 // LEVEL 5",
     photo: "",
   });
   const [editIdOpen, setEditIdOpen] = useState(false);
-  const [idForm, setIdForm] = useState({
-    name: "",
-    codename: "",
-    agentId: "",
-    photo: "",
-  });
+  const [idForm, setIdForm] = useState({ name: "", codename: "", agentId: "", photo: "" });
 
-  // Server & DB Telemetry
+  // Telemetry & Notes Count & Event Log
   const [telemetry, setTelemetry] = useState(null);
   const [telemetryLoading, setTelemetryLoading] = useState(false);
+  const [notesCount, setNotesCount] = useState(null);
+  const [eventLog, setEventLog] = useState([]);
 
-  // Modals
-  const [notesPreviewOpen, setNotesPreviewOpen] = useState(false);
+  // Command Palette (Ctrl + K) & Change PIN Modal
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteQuery, setPaletteQuery] = useState("");
   const [changePinOpen, setChangePinOpen] = useState(false);
   const [oldPin, setOldPin] = useState("");
   const [newPin, setNewPin] = useState("");
   const [confirmNewPin, setConfirmNewPin] = useState("");
   const [pinModalError, setPinModalError] = useState("");
+
+  const pushEvent = useCallback((moduleName, activity, status = "SUCCESS") => {
+    const time = new Date().toLocaleTimeString("id-ID", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    });
+    setEventLog((prev) => [{ time, moduleName, activity, status }, ...prev].slice(0, 6));
+  }, []);
 
   useEffect(() => {
     const savedHash = localStorage.getItem(PIN_HASH_KEY);
@@ -120,9 +132,8 @@ export default function PrivateRoomPage() {
         setAgentProfile((prev) => ({ ...prev, ...JSON.parse(savedProfile) }));
       }
     } catch {
-      // ignore invalid stored profile
+      // ignore
     }
-
     setReady(true);
   }, []);
 
@@ -133,9 +144,8 @@ export default function PrivateRoomPage() {
 
   useEffect(() => {
     const updateClock = () => {
-      const now = new Date();
       setClockText(
-        now.toLocaleTimeString("id-ID", {
+        new Date().toLocaleTimeString("id-ID", {
           hour: "2-digit",
           minute: "2-digit",
           second: "2-digit",
@@ -153,20 +163,55 @@ export default function PrivateRoomPage() {
     try {
       const res = await fetch("/api/admin/privateroom/telemetry");
       if (res.ok) {
-        setTelemetry(await res.json());
+        const data = await res.json();
+        setTelemetry(data);
+        pushEvent("TELEMETRY", `Ping node (${data.latencyMs ?? "-"} ms)`, data.dbConnected ? "ONLINE" : "WARN");
       }
     } catch {
-      // ignore network error
+      pushEvent("TELEMETRY", "Ping node failed", "ERROR");
     } finally {
       setTelemetryLoading(false);
     }
-  }, []);
+  }, [pushEvent]);
+
+  const fetchNotesCount = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/privateroom/notes");
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          setNotesCount(data.length);
+          pushEvent("INTEL NOTES", `Synced ${data.length} archived documents`, "READY");
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }, [pushEvent]);
 
   useEffect(() => {
     if (unlocked) {
+      pushEvent("COMMAND CENTER", "Clearance session verified", "ACTIVE");
       fetchTelemetry();
+      fetchNotesCount();
     }
-  }, [unlocked, fetchTelemetry]);
+  }, [unlocked, fetchTelemetry, fetchNotesCount, pushEvent]);
+
+  // Ctrl + K Command Palette shortcut
+  useEffect(() => {
+    if (!unlocked) return;
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteQuery("");
+        setPaletteOpen((prev) => !prev);
+      } else if (e.key === "Escape") {
+        setPaletteOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [unlocked]);
 
   const triggerError = useCallback((msg) => {
     setErrorMsg(msg);
@@ -192,7 +237,7 @@ export default function PrivateRoomPage() {
       setAccessGranted(false);
       setPinInput("");
       setErrorMsg("");
-    }, 650);
+    }, 600);
   }, []);
 
   const handleSubmitPin = useCallback(async () => {
@@ -208,7 +253,6 @@ export default function PrivateRoomPage() {
         setSetupStep("confirm");
         return;
       }
-
       if (pinInput !== firstPin) {
         triggerError("PIN TIDAK COCOK — ULANGI SETUP");
         setPinInput("");
@@ -216,7 +260,6 @@ export default function PrivateRoomPage() {
         setSetupStep("create");
         return;
       }
-
       const hashed = await hashPin(pinInput);
       localStorage.setItem(PIN_HASH_KEY, hashed);
       setHasPin(true);
@@ -237,13 +280,9 @@ export default function PrivateRoomPage() {
   useEffect(() => {
     if (!ready || unlocked || accessGranted) return;
     const onKeyDown = (e) => {
-      if (e.key >= "0" && e.key <= "9") {
-        handleDigit(e.key);
-      } else if (e.key === "Backspace") {
-        handleBackspace();
-      } else if (e.key === "Enter" && pinInput.length >= MIN_PIN_LEN) {
-        handleSubmitPin();
-      }
+      if (e.key >= "0" && e.key <= "9") handleDigit(e.key);
+      else if (e.key === "Backspace") handleBackspace();
+      else if (e.key === "Enter" && pinInput.length >= MIN_PIN_LEN) handleSubmitPin();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -254,6 +293,7 @@ export default function PrivateRoomPage() {
     setUnlocked(false);
     setPinInput("");
     setErrorMsg("");
+    setPaletteOpen(false);
   };
 
   const openEditIdModal = () => {
@@ -273,7 +313,7 @@ export default function PrivateRoomPage() {
       const dataUrl = await compressImageToDataUrl(file);
       setIdForm((prev) => ({ ...prev, photo: dataUrl }));
     } catch {
-      // ignore failed image read
+      // ignore
     }
   };
 
@@ -288,12 +328,12 @@ export default function PrivateRoomPage() {
     setAgentProfile(updated);
     localStorage.setItem(AGENT_PROFILE_KEY, JSON.stringify(updated));
     setEditIdOpen(false);
+    pushEvent("OPERATOR ID", "Updated operator identity", "SAVED");
   };
 
   const handleChangePinSubmit = async (e) => {
     e.preventDefault();
     setPinModalError("");
-
     const savedHash = localStorage.getItem(PIN_HASH_KEY);
     const oldHash = await hashPin(oldPin);
     if (oldHash !== savedHash) {
@@ -308,14 +348,30 @@ export default function PrivateRoomPage() {
       setPinModalError("Konfirmasi PIN baru tidak cocok.");
       return;
     }
-
-    const nextHash = await hashPin(newPin);
-    localStorage.setItem(PIN_HASH_KEY, nextHash);
+    localStorage.setItem(PIN_HASH_KEY, await hashPin(newPin));
     setChangePinOpen(false);
     setOldPin("");
     setNewPin("");
     setConfirmNewPin("");
+    pushEvent("SECURITY", "Clearance PIN updated", "SAVED");
   };
+
+  const paletteCommands = useMemo(
+    () => [
+      { label: "Buka Intel Notes (Intelligence Archive)", icon: FileText, action: () => router.push("/dashboard/privateroom/notes") },
+      { label: "Buka Tactical Tools (Password Generator)", icon: Wrench, action: () => router.push("/dashboard/privateroom/tools") },
+      { label: "Buka Secure Vault (Pengelola Akun)", icon: KeyRound, action: () => router.push("/dashboard/accounts") },
+      { label: "Refresh Operational Telemetry", icon: RefreshCw, action: () => { fetchTelemetry(); setPaletteOpen(false); } },
+      { label: "Edit Operator Identity", icon: Pencil, action: () => { setPaletteOpen(false); openEditIdModal(); } },
+      { label: "Ubah Clearance PIN", icon: ShieldCheck, action: () => { setPaletteOpen(false); setChangePinOpen(true); } },
+      { label: "Lockdown Private Room", icon: Lock, action: handleLockdown },
+    ],
+    [router, fetchTelemetry]
+  );
+
+  const filteredCommands = paletteCommands.filter((c) =>
+    c.label.toLowerCase().includes(paletteQuery.toLowerCase())
+  );
 
   if (!ready) return null;
 
@@ -339,11 +395,7 @@ export default function PrivateRoomPage() {
     return (
       <div className={styles.commandShell}>
         <div className={styles.lockWrapper}>
-          <div
-            className={`${styles.lockCard} ${shake ? styles.shake : ""} ${
-              accessGranted ? styles.granted : ""
-            }`}
-          >
+          <div className={`${styles.lockCard} ${shake ? styles.shake : ""} ${accessGranted ? styles.granted : ""}`}>
             {accessGranted ? (
               <div className={`${styles.grantedBanner} ${styles.mono}`}>
                 <ShieldCheck size={14} /> CLEARANCE VERIFIED // ENTERING
@@ -355,7 +407,7 @@ export default function PrivateRoomPage() {
             )}
 
             <div className={`${styles.lockIconRing} ${accessGranted ? styles.grantedIcon : ""}`}>
-              {accessGranted ? <ShieldCheck size={30} /> : <Lock size={28} />}
+              {accessGranted ? <ShieldCheck size={28} /> : <Lock size={26} />}
             </div>
 
             <div>
@@ -363,46 +415,29 @@ export default function PrivateRoomPage() {
               <p className={styles.lockSubtitle}>{subtitle}</p>
             </div>
 
-            <div className={styles.pinDotsRow} aria-label="PIN progress">
-              {Array.from({ length: MAX_PIN_LEN }).map((_, idx) => {
-                const isFilled = idx < pinInput.length;
-                return (
-                  <span
-                    key={idx}
-                    className={`${styles.pinDot} ${isFilled ? styles.filled : ""} ${
-                      errorMsg ? styles.error : ""
-                    }`}
-                  />
-                );
-              })}
+            <div className={styles.pinDotsRow}>
+              {Array.from({ length: MAX_PIN_LEN }).map((_, idx) => (
+                <span
+                  key={idx}
+                  className={`${styles.pinDot} ${idx < pinInput.length ? styles.filled : ""} ${
+                    errorMsg ? styles.error : ""
+                  }`}
+                />
+              ))}
             </div>
 
             {errorMsg && <p className={`${styles.errorText} ${styles.mono}`}>{errorMsg}</p>}
 
             <div className={styles.numpad}>
               {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((num) => (
-                <button
-                  key={num}
-                  type="button"
-                  className={`${styles.numBtn} ${styles.mono}`}
-                  onClick={() => handleDigit(num)}
-                >
+                <button key={num} type="button" className={`${styles.numBtn} ${styles.mono}`} onClick={() => handleDigit(num)}>
                   {num}
                 </button>
               ))}
-              <button
-                type="button"
-                className={`${styles.numBtn} ${styles.utility}`}
-                onClick={handleBackspace}
-                title="Hapus"
-              >
+              <button type="button" className={`${styles.numBtn} ${styles.utility}`} onClick={handleBackspace}>
                 <Delete size={19} />
               </button>
-              <button
-                type="button"
-                className={`${styles.numBtn} ${styles.mono}`}
-                onClick={() => handleDigit("0")}
-              >
+              <button type="button" className={`${styles.numBtn} ${styles.mono}`} onClick={() => handleDigit("0")}>
                 0
               </button>
               <button
@@ -410,15 +445,12 @@ export default function PrivateRoomPage() {
                 className={`${styles.numBtn} ${styles.submit}`}
                 onClick={handleSubmitPin}
                 disabled={pinInput.length < MIN_PIN_LEN}
-                title="Otorisasi"
               >
                 <Check size={20} />
               </button>
             </div>
 
-            <p className={`${styles.pinHint} ${styles.mono}`}>
-              INPUT KEYBOARD AKTIF // TEKAN ENTER UNTUK OTORISASI
-            </p>
+            <p className={`${styles.pinHint} ${styles.mono}`}>INPUT KEYBOARD AKTIF // TEKAN ENTER</p>
           </div>
         </div>
       </div>
@@ -430,202 +462,258 @@ export default function PrivateRoomPage() {
 
   return (
     <div className={styles.commandShell}>
-      {/* Command Telemetry Top Bar */}
-      <div className={styles.commandBar}>
-        <div className={styles.commandLeft}>
-          <span className={`${styles.classifiedTag} ${styles.mono}`}>
-            <ShieldAlert size={13} /> CLASSIFIED // PRIVATE ROOM
-          </span>
-          <span className={`${styles.liveIndicator} ${styles.mono}`}>
-            <span className={styles.pulseDot} /> AES-256 SESSION
-          </span>
-          <span className={`${styles.clockPill} ${styles.mono}`}>{clockText}</span>
+      {/* 1. COMMAND HEADER */}
+      <header className={styles.commandHeader}>
+        <div className={styles.headerIdentity}>
+          <div className={styles.headerIconBox}>
+            <Terminal size={20} />
+          </div>
+          <div>
+            <h1 className={`${styles.headerTitle} ${styles.mono}`}>PRIVATE INTELLIGENCE COMMAND CENTER</h1>
+            <div className={styles.headerSubRow}>
+              <span className={`${styles.statusBadge} ${styles.mono}`}>
+                <span className={styles.pulseDot} /> SYSTEM ONLINE
+              </span>
+              <span className={`${styles.metaPill} ${styles.mono}`}>{clockText}</span>
+              <span className={`${styles.metaPill} ${styles.mono}`}>SESSION: AES-256 VERIFIED</span>
+              <span className={`${styles.metaPill} ${styles.mono}`}>ADMIN: {displayName.toUpperCase()}</span>
+            </div>
+          </div>
         </div>
 
         <div className={styles.commandActions}>
-          <button
-            type="button"
-            className={styles.cmdBtn}
-            onClick={() => {
-              setPinModalError("");
-              setChangePinOpen(true);
-            }}
-          >
-            <ShieldCheck size={15} />
-            Ubah PIN
+          <button type="button" className={`${styles.cmdBtn} ${styles.mono}`} onClick={() => setPaletteOpen(true)}>
+            <Search size={14} /> CTRL + K
           </button>
-          <button
-            type="button"
-            className={`${styles.cmdBtn} ${styles.lockdown} ${styles.mono}`}
-            onClick={handleLockdown}
-          >
-            <Lock size={14} />
-            LOCKDOWN
+          <button type="button" className={styles.cmdBtn} onClick={() => { setPinModalError(""); setChangePinOpen(true); }}>
+            <ShieldCheck size={14} /> Ubah PIN
+          </button>
+          <button type="button" className={`${styles.cmdBtn} ${styles.lockdown} ${styles.mono}`} onClick={handleLockdown}>
+            <Lock size={14} /> LOCKDOWN
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Editable Mini Agent ID Card */}
-      <div className={styles.agentCard}>
-        <div className={styles.agentIdentity}>
-          <div className={styles.agentPhotoBox}>
-            {agentProfile.photo ? (
-              <img src={agentProfile.photo} alt={displayName} className={styles.agentPhotoImg} />
-            ) : (
-              <span className={`${styles.agentMonogram} ${styles.mono}`}>{displayInitial}</span>
-            )}
-          </div>
+      {/* 2. ASYMMETRIC COMMAND CENTER GRID */}
+      <div className={styles.asymmetricGrid}>
+        {/* LEFT COLUMN: Primary Module + Secondary Modules */}
+        <div className={styles.leftColumn}>
+          {/* 4. PRIMARY MODULE: Intel Notes */}
+          <Link href="/dashboard/privateroom/notes" className={styles.primaryModule}>
+            <div className={styles.moduleTopRow}>
+              <div className={styles.primaryIconBox}>
+                <FileText size={28} />
+              </div>
+              <span className={`${styles.moduleIdTag} ${styles.mono}`}>MOD-01 // PRIMARY MODULE</span>
+            </div>
 
-          <div className={styles.agentMeta}>
-            <div className={styles.agentCodeRow}>
-              <span className={`${styles.agentCodeBadge} ${styles.mono}`}>
-                {agentProfile.agentId}
+            <div className={styles.primaryBody}>
+              <h2>Intel Notes — Intelligence Archive</h2>
+              <p>
+                Pusat arsip dokumen rahasia, SOP internal, dan catatan terstruktur dengan Rich Text Editor serta panel baca khusus.
+              </p>
+            </div>
+
+            <div className={styles.primaryFooter}>
+              <span className={`${styles.docMetricPill} ${styles.mono}`}>
+                <FileText size={14} /> {notesCount !== null ? `${notesCount} Dokumen Tersimpan` : "Memuat Dokumen..."}
               </span>
-              <span className={`${styles.agentRoleBadge} ${styles.mono}`}>
-                {session?.role === "superadmin" ? "SUPERADMIN" : "ADMIN"}
+              <span className={`${styles.openCta} ${styles.mono}`}>
+                OPEN ARCHIVE <ArrowRight size={15} className={styles.ctaArrow} />
               </span>
             </div>
-            <h1 className={styles.agentName}>{displayName}</h1>
-            <p className={`${styles.agentTitle} ${styles.mono}`}>{agentProfile.codename}</p>
+          </Link>
+
+          {/* 5. SECONDARY MODULES */}
+          <div className={styles.secondaryGrid}>
+            <Link href="/dashboard/privateroom/tools" className={styles.secondaryModule}>
+              <div className={styles.moduleTopRow}>
+                <div className={`${styles.secondaryIconBox} ${styles.tools}`}>
+                  <Wrench size={20} />
+                </div>
+                <span className={`${styles.moduleIdTag} ${styles.mono}`}>MOD-02</span>
+              </div>
+              <div className={styles.secondaryBody}>
+                <h3>Tactical Tools</h3>
+                <p>Password Generator &amp; utilitas keamanan taktis admin.</p>
+              </div>
+            </Link>
+
+            <Link href="/dashboard/accounts" className={styles.secondaryModule}>
+              <div className={styles.moduleTopRow}>
+                <div className={`${styles.secondaryIconBox} ${styles.vault}`}>
+                  <KeyRound size={20} />
+                </div>
+                <span className={`${styles.moduleIdTag} ${styles.mono}`}>MOD-03</span>
+              </div>
+              <div className={styles.secondaryBody}>
+                <h3>Secure Vault</h3>
+                <p>Brankas kredensial &amp; sandi terenkripsi Dapur Arabella.</p>
+              </div>
+            </Link>
           </div>
         </div>
 
-        <div className={styles.agentRight}>
-          <button type="button" className={styles.editIdBtn} onClick={openEditIdModal}>
-            <Pencil size={14} />
-            Edit ID &amp; Foto
-          </button>
+        {/* RIGHT COLUMN: Operator Identification + Operational Telemetry */}
+        <div className={styles.rightColumn}>
+          {/* 3. OPERATOR IDENTIFICATION */}
+          <section className={styles.operatorPanel}>
+            <div className={styles.panelHeading}>
+              <span className={styles.mono}>OPERATOR IDENTIFICATION</span>
+              <button type="button" className={styles.cmdBtn} onClick={openEditIdModal}>
+                <Pencil size={13} /> Edit ID
+              </button>
+            </div>
+
+            <div className={styles.operatorProfileRow}>
+              <div className={styles.agentPhotoBox}>
+                {agentProfile.photo ? (
+                  <img src={agentProfile.photo} alt={displayName} className={styles.agentPhotoImg} />
+                ) : (
+                  <span className={`${styles.agentMonogram} ${styles.mono}`}>{displayInitial}</span>
+                )}
+              </div>
+              <div>
+                <h2 className={styles.agentName}>{displayName}</h2>
+                <p className={`${styles.agentCodename} ${styles.mono}`}>{agentProfile.codename}</p>
+              </div>
+            </div>
+
+            <div className={styles.operatorMetaGrid}>
+              <div className={styles.metaCell}>
+                <span className={`${styles.metaCellLabel} ${styles.mono}`}>Agent ID</span>
+                <span className={`${styles.metaCellValue} ${styles.mono}`}>{agentProfile.agentId}</span>
+              </div>
+              <div className={styles.metaCell}>
+                <span className={`${styles.metaCellLabel} ${styles.mono}`}>Access Level</span>
+                <span className={`${styles.metaCellValue} ${styles.mono}`}>
+                  {session?.role === "superadmin" ? "SUPERADMIN" : "ADMIN"}
+                </span>
+              </div>
+              <div className={styles.metaCell} style={{ gridColumn: "1 / -1" }}>
+                <span className={`${styles.metaCellLabel} ${styles.mono}`}>Auth Status</span>
+                <span className={`${styles.metaCellValue} ${styles.verified} ${styles.mono}`}>
+                  CLEARANCE VERIFIED // ACTIVE SESSION
+                </span>
+              </div>
+            </div>
+          </section>
+
+          {/* 6. OPERATIONAL TELEMETRY */}
+          <section className={styles.telemetryPanel}>
+            <div className={styles.panelHeading}>
+              <span className={styles.mono} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <Server size={14} /> OPERATIONAL TELEMETRY
+              </span>
+              <button type="button" className={styles.cmdBtn} onClick={fetchTelemetry} disabled={telemetryLoading}>
+                <RefreshCw size={12} /> {telemetryLoading ? "Scanning" : "Ping"}
+              </button>
+            </div>
+
+            <div className={styles.telemetryGrid}>
+              <div className={styles.telemetryMetric}>
+                <span className={`${styles.metricLabel} ${styles.mono}`}>Database</span>
+                <span className={`${styles.metricValue} ${styles.mono} ${telemetry?.dbConnected ? styles.ok : styles.warn}`}>
+                  <Database size={14} />
+                  {telemetry ? (telemetry.dbConnected ? "CONNECTED" : "OFFLINE") : "CHECKING"}
+                </span>
+              </div>
+              <div className={styles.telemetryMetric}>
+                <span className={`${styles.metricLabel} ${styles.mono}`}>Server Latency</span>
+                <span className={`${styles.metricValue} ${styles.mono}`}>
+                  {telemetry?.latencyMs != null ? `${telemetry.latencyMs} ms` : "—"}
+                </span>
+              </div>
+              <div className={styles.telemetryMetric}>
+                <span className={`${styles.metricLabel} ${styles.mono}`}>Storage Usage</span>
+                <span className={`${styles.metricValue} ${styles.mono}`}>
+                  {telemetry?.dbSizeMB != null ? `${telemetry.dbSizeMB} MB` : "—"}
+                </span>
+              </div>
+              <div className={styles.telemetryMetric}>
+                <span className={`${styles.metricLabel} ${styles.mono}`}>Environment</span>
+                <span className={`${styles.metricValue} ${styles.mono}`}>
+                  {telemetry ? `${telemetry.environment.toUpperCase()} (${telemetry.region})` : "—"}
+                </span>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
 
-      {/* Tactical Launcher Grid: Notes & Account */}
-      <div className={styles.launcherGrid}>
-        <Link
-          href="/dashboard/privateroom/notes"
-          className={`${styles.dossierCard} ${styles.notesCard}`}
-        >
-          <div className={styles.dossierTop}>
-            <div className={`${styles.dossierIconBox} ${styles.notes}`}>
-              <FileText size={26} />
-            </div>
-            <span className={`${styles.modTag} ${styles.mono}`}>MOD-01 // INTEL NOTES</span>
-          </div>
-          <div className={styles.dossierBody}>
-            <h2>Notes</h2>
-            <p>
-              Catatan operasi rahasia, memo internal owner, dan arsip sensitif (tahap pengembangan).
-            </p>
-          </div>
-          <div className={`${styles.dossierFooter} ${styles.mono}`}>
-            <span>OPEN DOSSIER</span>
-            <ArrowRight size={16} className={styles.dossierArrow} />
-          </div>
-        </Link>
-
-        <Link href="/dashboard/privateroom/tools" className={`${styles.dossierCard} ${styles.toolsCard}`}>
-          <div className={styles.dossierTop}>
-            <div className={`${styles.dossierIconBox} ${styles.tools}`}>
-              <Wrench size={26} />
-            </div>
-            <span className={`${styles.modTag} ${styles.live} ${styles.mono}`}>
-              MOD-02 // TACTICAL TOOLS
-            </span>
-          </div>
-          <div className={styles.dossierBody}>
-            <h2>Tools</h2>
-            <p>
-              Pusat utilitas &amp; berbagai tools internal khusus admin Dapur Arabella.
-            </p>
-          </div>
-          <div className={`${styles.dossierFooter} ${styles.mono}`}>
-            <span>OPEN TOOLS</span>
-            <ArrowRight size={16} className={styles.dossierArrow} />
-          </div>
-        </Link>
-
-        <Link href="/dashboard/accounts" className={styles.dossierCard}>
-          <div className={styles.dossierTop}>
-            <div className={`${styles.dossierIconBox} ${styles.account}`}>
-              <KeyRound size={26} />
-            </div>
-            <span className={`${styles.modTag} ${styles.live} ${styles.mono}`}>
-              MOD-03 // VAULT ACTIVE
-            </span>
-          </div>
-          <div className={styles.dossierBody}>
-            <h2>Account</h2>
-            <p>
-              Brankas kredensial, akses server, dan pengelolaan sandi terenkripsi Dapur Arabella.
-            </p>
-          </div>
-          <div className={`${styles.dossierFooter} ${styles.mono}`}>
-            <span>ACCESS VAULT</span>
-            <ArrowRight size={16} className={styles.dossierArrow} />
-          </div>
-        </Link>
-      </div>
-
-      {/* Server & Database Telemetry Panel */}
-      <div className={styles.telemetryPanel}>
-        <div className={styles.telemetryHeader}>
-          <span className={`${styles.telemetryTitle} ${styles.mono}`}>
-            <Server size={15} /> SERVER &amp; DATABASE TELEMETRY
+      {/* 7. OPERATIONAL EVENT LOG */}
+      <section className={styles.eventLogPanel}>
+        <div className={styles.panelHeading}>
+          <span className={styles.mono} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <Activity size={14} /> OPERATIONAL EVENT LOG
           </span>
-          <button
-            type="button"
-            className={styles.cmdBtn}
-            onClick={fetchTelemetry}
-            disabled={telemetryLoading}
-          >
-            <RefreshCw size={13} />
-            {telemetryLoading ? "Scanning..." : "Ping Node"}
-          </button>
         </div>
+        <div className={styles.logTableWrap}>
+          <table className={styles.logTable}>
+            <thead>
+              <tr>
+                <th>Waktu</th>
+                <th>Modul</th>
+                <th>Aktivitas</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {eventLog.map((ev, idx) => (
+                <tr key={idx}>
+                  <td className={styles.mono}>{ev.time}</td>
+                  <td className={styles.mono}>{ev.moduleName}</td>
+                  <td>{ev.activity}</td>
+                  <td><span className={`${styles.logStatus} ${styles.mono}`}>{ev.status}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
-        <div className={styles.telemetryGrid}>
-          <div className={styles.telemetryMetric}>
-            <span className={`${styles.metricLabel} ${styles.mono}`}>DATABASE STATUS</span>
-            <span
-              className={`${styles.metricValue} ${styles.mono} ${
-                telemetry?.dbConnected ? styles.ok : styles.warn
-              }`}
-            >
-              <Database size={15} />
-              {telemetry ? (telemetry.dbConnected ? "CONNECTED" : "OFFLINE") : "CHECKING..."}
-            </span>
-          </div>
-          <div className={styles.telemetryMetric}>
-            <span className={`${styles.metricLabel} ${styles.mono}`}>DB LATENCY</span>
-            <span className={`${styles.metricValue} ${styles.mono}`}>
-              {telemetry?.latencyMs != null ? `${telemetry.latencyMs} ms` : "—"}
-            </span>
-          </div>
-          <div className={styles.telemetryMetric}>
-            <span className={`${styles.metricLabel} ${styles.mono}`}>STORAGE USED</span>
-            <span className={`${styles.metricValue} ${styles.mono}`}>
-              {telemetry?.dbSizeMB != null ? `${telemetry.dbSizeMB} MB` : "—"}
-            </span>
-          </div>
-          <div className={styles.telemetryMetric}>
-            <span className={`${styles.metricLabel} ${styles.mono}`}>ENVIRONMENT</span>
-            <span className={`${styles.metricValue} ${styles.mono}`}>
-              {telemetry ? `${telemetry.environment.toUpperCase()} (${telemetry.region})` : "—"}
-            </span>
+      {/* COMMAND PALETTE (CTRL + K) */}
+      {paletteOpen && (
+        <div className={styles.modalOverlay} onClick={() => setPaletteOpen(false)}>
+          <div className={`${styles.modal} ${styles.paletteModal}`} onClick={(e) => e.stopPropagation()}>
+            <div className={styles.paletteSearchRow}>
+              <Search size={17} color="#67E8F9" />
+              <input
+                type="text"
+                autoFocus
+                placeholder="Ketik perintah atau modul..."
+                value={paletteQuery}
+                onChange={(e) => setPaletteQuery(e.target.value)}
+              />
+              <button type="button" className={styles.closeBtn} onClick={() => setPaletteOpen(false)}>
+                <X size={17} />
+              </button>
+            </div>
+            <div className={styles.paletteList}>
+              {filteredCommands.map((cmd, idx) => {
+                const Icon = cmd.icon;
+                return (
+                  <button key={idx} type="button" className={styles.paletteItem} onClick={cmd.action}>
+                    <span className={styles.paletteItemLeft}>
+                      <Icon size={16} color="#67E8F9" />
+                      {cmd.label}
+                    </span>
+                    <ArrowRight size={14} color="#64748B" />
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Edit Mini Agent ID Modal */}
+      {/* EDIT OPERATOR ID MODAL */}
       {editIdOpen && (
         <div className={styles.modalOverlay} onClick={() => setEditIdOpen(false)}>
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
             <div className={styles.modalHeader}>
-              <h3>Edit Kartu Identitas Agen</h3>
-              <button
-                type="button"
-                className={styles.closeBtn}
-                onClick={() => setEditIdOpen(false)}
-              >
+              <h3>Edit Operator Identification</h3>
+              <button type="button" className={styles.closeBtn} onClick={() => setEditIdOpen(false)}>
                 <X size={18} />
               </button>
             </div>
@@ -644,124 +732,48 @@ export default function PrivateRoomPage() {
                   <div className={styles.photoUploadActions}>
                     <label className={styles.uploadLabelBtn}>
                       <Upload size={14} /> Upload Foto
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handlePhotoUpload}
-                        style={{ display: "none" }}
-                      />
+                      <input type="file" accept="image/*" onChange={handlePhotoUpload} style={{ display: "none" }} />
                     </label>
                     {idForm.photo && (
-                      <button
-                        type="button"
-                        className={styles.removePhotoBtn}
-                        onClick={() => setIdForm((prev) => ({ ...prev, photo: "" }))}
-                      >
+                      <button type="button" className={styles.removePhotoBtn} onClick={() => setIdForm((p) => ({ ...p, photo: "" }))}>
                         <Trash2 size={13} /> Hapus Foto
                       </button>
                     )}
                   </div>
                 </div>
-
                 <div className={styles.formGroup}>
-                  <label>URL Foto (Opsional jika tidak upload)</label>
-                  <input
-                    type="text"
-                    value={idForm.photo}
-                    onChange={(e) => setIdForm((prev) => ({ ...prev, photo: e.target.value }))}
-                    placeholder="https://..."
-                  />
+                  <label>URL Foto (Opsional)</label>
+                  <input type="text" value={idForm.photo} onChange={(e) => setIdForm((p) => ({ ...p, photo: e.target.value }))} placeholder="https://..." />
                 </div>
                 <div className={styles.formGroup}>
-                  <label>Nama Admin / Agen</label>
-                  <input
-                    type="text"
-                    value={idForm.name}
-                    onChange={(e) => setIdForm((prev) => ({ ...prev, name: e.target.value }))}
-                    required
-                  />
+                  <label>Nama Administrator</label>
+                  <input type="text" value={idForm.name} onChange={(e) => setIdForm((p) => ({ ...p, name: e.target.value }))} required />
                 </div>
                 <div className={styles.formGroup}>
                   <label>Codename / Jabatan</label>
-                  <input
-                    type="text"
-                    value={idForm.codename}
-                    onChange={(e) => setIdForm((prev) => ({ ...prev, codename: e.target.value }))}
-                    placeholder="CHIEF OPERATOR // FULL CONTROL"
-                  />
+                  <input type="text" value={idForm.codename} onChange={(e) => setIdForm((p) => ({ ...p, codename: e.target.value }))} />
                 </div>
                 <div className={styles.formGroup}>
-                  <label>Kode Agen / Clearance</label>
-                  <input
-                    type="text"
-                    value={idForm.agentId}
-                    onChange={(e) => setIdForm((prev) => ({ ...prev, agentId: e.target.value }))}
-                    placeholder="AGENT-01 // LEVEL 5"
-                  />
+                  <label>Agent ID</label>
+                  <input type="text" value={idForm.agentId} onChange={(e) => setIdForm((p) => ({ ...p, agentId: e.target.value }))} />
                 </div>
               </div>
               <div className={styles.modalFooter}>
-                <button
-                  type="button"
-                  className={styles.cancelBtn}
-                  onClick={() => setEditIdOpen(false)}
-                >
-                  Batal
-                </button>
-                <button type="submit" className={styles.saveBtn}>
-                  Simpan Identitas
-                </button>
+                <button type="button" className={styles.cancelBtn} onClick={() => setEditIdOpen(false)}>Batal</button>
+                <button type="submit" className={styles.saveBtn}>Simpan</button>
               </div>
             </form>
           </div>
         </div>
       )}
 
-      {/* Notes Coming Soon Modal */}
-      {notesPreviewOpen && (
-        <div className={styles.modalOverlay} onClick={() => setNotesPreviewOpen(false)}>
-          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-            <div className={styles.modalHeader}>
-              <h3>MOD-01 // Intel Notes</h3>
-              <button
-                type="button"
-                className={styles.closeBtn}
-                onClick={() => setNotesPreviewOpen(false)}
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <div className={styles.modalBody}>
-              <p>
-                Modul <strong>Notes</strong> sudah siap secara antarmuka. Pada tahap berikutnya,
-                kita bisa menghubungkannya ke database Supabase untuk menyimpan catatan terenkripsi
-                dan dokumen internal owner.
-              </p>
-            </div>
-            <div className={styles.modalFooter}>
-              <button
-                type="button"
-                className={styles.saveBtn}
-                onClick={() => setNotesPreviewOpen(false)}
-              >
-                Tutup
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Change PIN Modal */}
+      {/* CHANGE PIN MODAL */}
       {changePinOpen && (
         <div className={styles.modalOverlay} onClick={() => setChangePinOpen(false)}>
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
             <div className={styles.modalHeader}>
               <h3>Ubah Clearance PIN</h3>
-              <button
-                type="button"
-                className={styles.closeBtn}
-                onClick={() => setChangePinOpen(false)}
-              >
+              <button type="button" className={styles.closeBtn} onClick={() => setChangePinOpen(false)}>
                 <X size={18} />
               </button>
             </div>
@@ -770,52 +782,20 @@ export default function PrivateRoomPage() {
                 {pinModalError && <p className={styles.errorText}>{pinModalError}</p>}
                 <div className={styles.formGroup}>
                   <label>PIN Lama</label>
-                  <input
-                    type="password"
-                    inputMode="numeric"
-                    maxLength={6}
-                    value={oldPin}
-                    onChange={(e) => setOldPin(e.target.value.replace(/\D/g, ""))}
-                    required
-                    placeholder="••••"
-                  />
+                  <input type="password" inputMode="numeric" maxLength={6} value={oldPin} onChange={(e) => setOldPin(e.target.value.replace(/\D/g, ""))} required />
                 </div>
                 <div className={styles.formGroup}>
                   <label>PIN Baru (4–6 digit)</label>
-                  <input
-                    type="password"
-                    inputMode="numeric"
-                    maxLength={6}
-                    value={newPin}
-                    onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ""))}
-                    required
-                    placeholder="••••"
-                  />
+                  <input type="password" inputMode="numeric" maxLength={6} value={newPin} onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ""))} required />
                 </div>
                 <div className={styles.formGroup}>
                   <label>Konfirmasi PIN Baru</label>
-                  <input
-                    type="password"
-                    inputMode="numeric"
-                    maxLength={6}
-                    value={confirmNewPin}
-                    onChange={(e) => setConfirmNewPin(e.target.value.replace(/\D/g, ""))}
-                    required
-                    placeholder="••••"
-                  />
+                  <input type="password" inputMode="numeric" maxLength={6} value={confirmNewPin} onChange={(e) => setConfirmNewPin(e.target.value.replace(/\D/g, ""))} required />
                 </div>
               </div>
               <div className={styles.modalFooter}>
-                <button
-                  type="button"
-                  className={styles.cancelBtn}
-                  onClick={() => setChangePinOpen(false)}
-                >
-                  Batal
-                </button>
-                <button type="submit" className={styles.saveBtn}>
-                  Simpan PIN
-                </button>
+                <button type="button" className={styles.cancelBtn} onClick={() => setChangePinOpen(false)}>Batal</button>
+                <button type="submit" className={styles.saveBtn}>Simpan PIN</button>
               </div>
             </form>
           </div>
