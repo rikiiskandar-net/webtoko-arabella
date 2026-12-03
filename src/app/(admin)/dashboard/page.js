@@ -12,32 +12,43 @@ export const metadata = {
 };
 
 export default async function DashboardPage() {
-  const totalProducts = await prisma.product.count();
-  const totalCategories = await prisma.category.count();
-  const totalUsers = await prisma.user.count({ where: { isActive: true } });
-  const totalOrders = await prisma.order.count();
-  
-  // Analytics queries
-  const now = new Date();
-  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  let totalProducts = 0;
+  let totalCategories = 0;
+  let totalUsers = 0;
+  let totalOrders = 0;
+  let totalViews = 0;
+  let countryStats = [];
+  let browserStats = [];
 
-  const totalViews = await prisma.pageView.count({
-    where: { createdAt: { gte: startOfMonth } }
-  });
+  try {
+    totalProducts = await prisma.product.count();
+    totalCategories = await prisma.category.count();
+    totalUsers = await prisma.user.count({ where: { isActive: true } });
+    totalOrders = await prisma.order.count();
 
-  const countryStats = await prisma.pageView.groupBy({
-    by: ['country'],
-    _count: { id: true },
-    orderBy: { _count: { id: 'desc' } },
-    take: 5
-  });
+    const now = new Date();
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
-  const browserStats = await prisma.pageView.groupBy({
-    by: ['browser'],
-    _count: { id: true },
-    orderBy: { _count: { id: 'desc' } },
-    take: 5
-  });
+    totalViews = await prisma.pageView.count({
+      where: { createdAt: { gte: startOfMonth } }
+    });
+
+    countryStats = await prisma.pageView.groupBy({
+      by: ['country'],
+      _count: { id: true },
+      orderBy: { _count: { id: 'desc' } },
+      take: 5
+    });
+
+    browserStats = await prisma.pageView.groupBy({
+      by: ['browser'],
+      _count: { id: true },
+      orderBy: { _count: { id: 'desc' } },
+      take: 5
+    });
+  } catch (err) {
+    console.error("DashboardPage DB query error:", err);
+  }
 
   // Generate mock chart data for views trend (last 7 days)
   // In a real scenario, this would be grouped by day from the DB
