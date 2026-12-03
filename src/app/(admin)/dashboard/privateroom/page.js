@@ -360,7 +360,7 @@ export default function PrivateRoomPage() {
     () => [
       { label: "Buka Intel Notes (Intelligence Archive)", icon: FileText, action: () => router.push("/dashboard/privateroom/notes") },
       { label: "Buka Tactical Tools (Password Generator)", icon: Wrench, action: () => router.push("/dashboard/privateroom/tools") },
-      { label: "Buka Secure Vault (Pengelola Akun)", icon: KeyRound, action: () => router.push("/dashboard/accounts") },
+      { label: "Buka Secure Vault (Pengelola Akun)", icon: KeyRound, action: () => router.push("/dashboard/privateroom/account") },
       { label: "Refresh Operational Telemetry", icon: RefreshCw, action: () => { fetchTelemetry(); setPaletteOpen(false); } },
       { label: "Edit Operator Identity", icon: Pencil, action: () => { setPaletteOpen(false); openEditIdModal(); } },
       { label: "Ubah Clearance PIN", icon: ShieldCheck, action: () => { setPaletteOpen(false); setChangePinOpen(true); } },
@@ -539,7 +539,7 @@ export default function PrivateRoomPage() {
               </div>
             </Link>
 
-            <Link href="/dashboard/accounts" className={styles.secondaryModule}>
+            <Link href="/dashboard/privateroom/account" className={styles.secondaryModule}>
               <div className={styles.moduleTopRow}>
                 <div className={`${styles.secondaryIconBox} ${styles.vault}`}>
                   <KeyRound size={20} />

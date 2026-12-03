@@ -406,3 +406,26 @@ model PrivateNote {
   @@index([category])
   @@index([isDone])
 }
+
+// ==========================================
+// SECURE CREDENTIAL VAULT (PRIVATE ROOM)
+// ==========================================
+
+model SecureVaultItem {
+  id          String   @id @default(uuid())
+  platform    String   @default("Other")
+  accountName String
+  username    String
+  ciphertext  String   @db.Text
+  iv          String
+  salt        String
+  loginUrl    String?  @default("")
+  category    String   @default("Other")
+  isFavorite  Boolean  @default(false)
+  notes       String?  @default("") @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+  @@index([isFavorite])
+}
