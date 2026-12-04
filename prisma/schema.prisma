@@ -429,3 +429,45 @@ model SecureVaultItem {
   @@index([category])
   @@index([isFavorite])
 }
+
+// ==========================================
+// INTELLIGENCE GALLERY (GALERI AGENT)
+// ==========================================
+
+model IntelligenceImage {
+  id          String   @id @default(uuid())
+  fileName    String
+  storagePath String   @default("")
+  url         String   @db.Text
+  mimeType    String
+  sizeBytes   Int
+  category    String   @default("Umum")
+  uploadedBy  String?  @default("")
+  createdAt   DateTime @default(now())
+
+  @@index([category])
+  @@index([createdAt])
+}
+
+// ==========================================
+// ADMIN ACCESS LOG (LOG AKTIVITAS)
+// ==========================================
+
+model PrivateRoomAccessLog {
+  id         String   @id @default(uuid())
+  adminId    String?  @default("")
+  username   String
+  adminName  String
+  ipAddress  String
+  browser    String
+  os         String
+  deviceType String
+  userAgent  String   @db.Text
+  status     String   // "SUCCESS" | "FAILED" | "LOGOUT"
+  sessionId  String?  @default("")
+  createdAt  DateTime @default(now())
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([username])
+}

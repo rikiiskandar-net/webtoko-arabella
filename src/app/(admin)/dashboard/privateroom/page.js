@@ -23,6 +23,8 @@ import {
   Terminal,
   Search,
   Activity,
+  Image as ImageIcon,
+  History,
 } from "lucide-react";
 import { useSession } from "@/lib/SessionContext";
 import styles from "./PrivateRoom.module.css";
@@ -229,7 +231,16 @@ export default function PrivateRoomPage() {
     setPinInput((prev) => prev.slice(0, -1));
   }, []);
 
+  const recordAccessLog = useCallback((status) => {
+    fetch("/api/admin/privateroom/logs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    }).catch(() => {});
+  }, []);
+
   const grantAccess = useCallback(() => {
+    recordAccessLog("SUCCESS");
     setAccessGranted(true);
     sessionStorage.setItem(UNLOCK_SESSION_KEY, "1");
     setTimeout(() => {
@@ -272,6 +283,7 @@ export default function PrivateRoomPage() {
     if (enteredHash === savedHash) {
       grantAccess();
     } else {
+      recordAccessLog("FAILED");
       triggerError("ACCESS DENIED — PIN TIDAK VALID");
       setPinInput("");
     }
@@ -289,6 +301,7 @@ export default function PrivateRoomPage() {
   }, [ready, unlocked, accessGranted, pinInput, handleDigit, handleBackspace, handleSubmitPin]);
 
   const handleLockdown = () => {
+    recordAccessLog("LOGOUT");
     sessionStorage.removeItem(UNLOCK_SESSION_KEY);
     setUnlocked(false);
     setPinInput("");
@@ -361,6 +374,8 @@ export default function PrivateRoomPage() {
       { label: "Buka Intel Notes (Intelligence Archive)", icon: FileText, action: () => router.push("/dashboard/privateroom/notes") },
       { label: "Buka Tactical Tools (Password Generator)", icon: Wrench, action: () => router.push("/dashboard/privateroom/tools") },
       { label: "Buka Secure Vault (Pengelola Akun)", icon: KeyRound, action: () => router.push("/dashboard/privateroom/account") },
+      { label: "Buka Galeri Agent (Intelligence Gallery)", icon: ImageIcon, action: () => router.push("/dashboard/privateroom/gallery") },
+      { label: "Buka Log Aktivitas (Admin Access Log)", icon: History, action: () => router.push("/dashboard/privateroom/logs") },
       { label: "Refresh Operational Telemetry", icon: RefreshCw, action: () => { fetchTelemetry(); setPaletteOpen(false); } },
       { label: "Edit Operator Identity", icon: Pencil, action: () => { setPaletteOpen(false); openEditIdModal(); } },
       { label: "Ubah Clearance PIN", icon: ShieldCheck, action: () => { setPaletteOpen(false); setChangePinOpen(true); } },
@@ -549,6 +564,32 @@ export default function PrivateRoomPage() {
               <div className={styles.secondaryBody}>
                 <h3>Secure Vault</h3>
                 <p>Brankas kredensial &amp; sandi terenkripsi Dapur Arabella.</p>
+              </div>
+            </Link>
+
+            <Link href="/dashboard/privateroom/gallery" className={styles.secondaryModule}>
+              <div className={styles.moduleTopRow}>
+                <div className={`${styles.secondaryIconBox} ${styles.tools}`}>
+                  <ImageIcon size={20} />
+                </div>
+                <span className={`${styles.moduleIdTag} ${styles.mono}`}>MOD-04</span>
+              </div>
+              <div className={styles.secondaryBody}>
+                <h3>GALERI AGENT</h3>
+                <p>Repositori gambar &amp; aset visual terenkripsi admin.</p>
+              </div>
+            </Link>
+
+            <Link href="/dashboard/privateroom/logs" className={styles.secondaryModule}>
+              <div className={styles.moduleTopRow}>
+                <div className={`${styles.secondaryIconBox} ${styles.vault}`}>
+                  <History size={20} />
+                </div>
+                <span className={`${styles.moduleIdTag} ${styles.mono}`}>MOD-05</span>
+              </div>
+              <div className={styles.secondaryBody}>
+                <h3>LOG AKTIVITAS</h3>
+                <p>Audit trail login, IP, perangkat &amp; sesi administrator.</p>
               </div>
             </Link>
           </div>
