@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import prisma from "@/lib/prisma";
-import { getAuthSession } from "@/lib/auth";
+import { getPrivateRoomSession } from "@/lib/privateRoomAuth";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +36,7 @@ function getClientIp(req) {
 
 export async function GET(req) {
   try {
-    const session = await getAuthSession();
+    const session = await getPrivateRoomSession();
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -108,7 +108,7 @@ export async function GET(req) {
 
 export async function POST(req) {
   try {
-    const session = await getAuthSession();
+    const session = await getPrivateRoomSession();
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
