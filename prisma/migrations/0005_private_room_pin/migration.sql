@@ -16,3 +16,7 @@ CREATE TABLE "PrivateRoomPinAttempt" (
   "updatedAt" TIMESTAMP(3) NOT NULL,
   CONSTRAINT "PrivateRoomPinAttempt_pkey" PRIMARY KEY ("ipHash")
 );
+
+-- Keep these tables inaccessible through Supabase's exposed Data API.
+ALTER TABLE "PrivateRoomPin" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "PrivateRoomPinAttempt" ENABLE ROW LEVEL SECURITY;
