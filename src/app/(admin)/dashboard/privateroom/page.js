@@ -447,7 +447,7 @@ export default function PrivateRoomPage() {
               >
                 <Check size={20} />
               </button>
-            </div>}
+            </div>
 
             <p className={`${styles.pinHint} ${styles.mono}`}>INPUT KEYBOARD AKTIF // TEKAN ENTER</p>
           </div>
