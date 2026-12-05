@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { ArrowLeft, RefreshCw, Download, Search, Eye, X } from "lucide-react";
+import { ArrowLeft, RefreshCw, Download, Search, Eye, X, Trash2 } from "lucide-react";
 import Toast from "@/components/Toast";
 import styles from "./Logs.module.css";
 
@@ -10,7 +10,7 @@ export default function AdminAccessLogsPage() {
   const [logs, setLogs] = useState([]);
   const [stats, setStats] = useState({ totalLogin: 0, todayLogin: 0, failedLogin: 0, lastLogin: null, uniqueIps: 0 });
   const [admins, setAdmins] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);\n  const [canManageLogs, setCanManageLogs] = useState(false);\n  const [deleting, setDeleting] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
@@ -40,7 +40,7 @@ export default function AdminAccessLogsPage() {
       const res = await fetch(`/api/admin/privateroom/logs?${params.toString()}`);
       if (!res.ok) throw new Error("Gagal memuat log aktivitas");
       const data = await res.json();
-      setLogs(data.logs || []);
+      setCanManageLogs(Boolean(data.canManageLogs));\n      setLogs(data.logs || []);
       setStats(data.stats || {});
       setAdmins(data.admins || []);
       setTotalPages(data.totalPages || 1);
@@ -55,7 +55,7 @@ export default function AdminAccessLogsPage() {
     fetchLogs();
   }, [fetchLogs]);
 
-  const handleExportCsv = () => {
+  const handleDeleteLog = async (log) => {\n    if (!window.confirm(`Hapus log aktivitas ${log.adminName} pada ${new Date(log.createdAt).toLocaleString("id-ID")}? Tindakan ini tidak dapat dibatalkan.`)) return;\n    setDeleting(true);\n    try {\n      const res = await fetch("/api/admin/privateroom/logs", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "delete-one", id: log.id }) });\n      const data = await res.json();\n      if (!res.ok) throw new Error(data.error || "Gagal menghapus log");\n      showToast("Log berhasil dihapus");\n      if (logs.length === 1 && page > 1) setPage((value) => value - 1);\n      else fetchLogs();\n    } catch (error) { showToast(error.message, "error"); }\n    finally { setDeleting(false); }\n  };\n\n  const handleCleanupOldLogs = async () => {\n    if (!window.confirm("Hapus permanen semua log yang lebih lama dari 90 hari? Log 90 hari terakhir akan tetap disimpan. Tindakan ini tidak dapat dibatalkan.")) return;\n    setDeleting(true);\n    try {\n      const res = await fetch("/api/admin/privateroom/logs", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "delete-older-than", days: 90 }) });\n      const data = await res.json();\n      if (!res.ok) throw new Error(data.error || "Gagal membersihkan log");\n      showToast(`${data.deletedCount || 0} log lama berhasil dihapus`);\n      setPage(1);\n      fetchLogs();\n    } catch (error) { showToast(error.message, "error"); }\n    finally { setDeleting(false); }\n  };\n\n  const handleExportCsv = () => {
     const headers = ["NO", "ADMIN", "USERNAME", "DATE", "TIME", "IP ADDRESS", "DEVICE", "OS", "BROWSER", "STATUS"];
     const rows = logs.map((l, idx) => {
       const d = new Date(l.createdAt);
@@ -95,7 +95,7 @@ export default function AdminAccessLogsPage() {
           <button type="button" className={styles.cmdBtn} onClick={fetchLogs}>
             <RefreshCw size={14} /> Refresh
           </button>
-          <button type="button" className={styles.cmdBtn} onClick={handleExportCsv}>
+          {canManageLogs && <button type="button" className={`${styles.cmdBtn} ${styles.dangerBtn}`} onClick={handleCleanupOldLogs} disabled={deleting}>\n            <Trash2 size={14} /> {deleting ? "Menghapus..." : "Bersihkan log >90 hari"}\n          </button>}\n          <button type="button" className={styles.cmdBtn} onClick={handleExportCsv}>
             <Download size={14} /> Export CSV
           </button>
         </div>
