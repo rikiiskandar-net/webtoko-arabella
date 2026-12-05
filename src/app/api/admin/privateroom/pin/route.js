@@ -6,7 +6,7 @@ import { getAuthSession } from "@/lib/auth";
 import { createPrivateRoomToken, getPrivateRoomSession, PRIVATE_ROOM_COOKIE, privateRoomCookieOptions } from "@/lib/privateRoomAuth";
 
 export const dynamic = "force-dynamic";
-const PIN_PATTERN = /^\\d{4,6}$/;
+const PIN_PATTERN = /^\d{4,6}$/;
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_ATTEMPTS = 5;
 
@@ -46,7 +46,7 @@ async function recordFailure(req) {
 
 async function writeLog(req, admin, status) {
   const ua = req.headers.get("user-agent") || "";
-  const browser = /Edg\\//i.test(ua) ? "Edge" : /Firefox\\//i.test(ua) ? "Firefox" : /Chrome\\//i.test(ua) ? "Chrome" : /Safari\\//i.test(ua) ? "Safari" : "Unknown";
+  const browser = /Edg\//i.test(ua) ? "Edge" : /Firefox\//i.test(ua) ? "Firefox" : /Chrome\//i.test(ua) ? "Chrome" : /Safari\//i.test(ua) ? "Safari" : "Unknown";
   const os = /Windows/i.test(ua) ? "Windows" : /Android/i.test(ua) ? "Android" : /iPhone|iPad|iOS/i.test(ua) ? "iOS" : /Mac OS X/i.test(ua) ? "macOS" : /Linux/i.test(ua) ? "Linux" : "Unknown";
   const deviceType = /Mobile|Android|iPhone|iPad/i.test(ua) ? "Mobile" : "Desktop";
   await prisma.privateRoomAccessLog.create({
