@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { getAuthSession } from "@/lib/auth";
+import { getPrivateRoomSession } from "@/lib/privateRoomAuth";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const session = await getAuthSession();
+    const session = await getPrivateRoomSession();
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }

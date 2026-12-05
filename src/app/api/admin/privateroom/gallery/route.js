@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { getAuthSession } from "@/lib/auth";
+import { getPrivateRoomSession } from "@/lib/privateRoomAuth";
 import { uploadProductImage } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ function sanitizeFileName(name) {
 
 export async function GET(req) {
   try {
-    const session = await getAuthSession();
+    const session = await getPrivateRoomSession();
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -46,7 +46,7 @@ export async function GET(req) {
 
 export async function POST(req) {
   try {
-    const session = await getAuthSession();
+    const session = await getPrivateRoomSession();
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -106,7 +106,7 @@ export async function POST(req) {
 
 export async function DELETE(req) {
   try {
-    const session = await getAuthSession();
+    const session = await getPrivateRoomSession();
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }

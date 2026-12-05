@@ -29,19 +29,9 @@ import {
 import { useSession } from "@/lib/SessionContext";
 import styles from "./PrivateRoom.module.css";
 
-const PIN_HASH_KEY = "arabella_privateroom_pin_hash";
-const UNLOCK_SESSION_KEY = "arabella_privateroom_unlocked";
 const AGENT_PROFILE_KEY = "arabella_privateroom_agent_profile";
 const MIN_PIN_LEN = 4;
 const MAX_PIN_LEN = 6;
-
-async function hashPin(pin) {
-  const encoded = new TextEncoder().encode(pin);
-  const digest = await crypto.subtle.digest("SHA-256", encoded);
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
 
 function compressImageToDataUrl(file) {
   return new Promise((resolve, reject) => {
@@ -74,13 +64,14 @@ export default function PrivateRoomPage() {
 
   const [ready, setReady] = useState(false);
   const [hasPin, setHasPin] = useState(false);
+  const [canManagePin, setCanManagePin] = useState(false);
+  const [setupStep, setSetupStep] = useState("create");
+  const [firstPin, setFirstPin] = useState("");
   const [unlocked, setUnlocked] = useState(false);
   const [accessGranted, setAccessGranted] = useState(false);
 
   // PIN input state
   const [pinInput, setPinInput] = useState("");
-  const [setupStep, setSetupStep] = useState("create");
-  const [firstPin, setFirstPin] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [shake, setShake] = useState(false);
 
@@ -123,10 +114,20 @@ export default function PrivateRoomPage() {
   }, []);
 
   useEffect(() => {
-    const savedHash = localStorage.getItem(PIN_HASH_KEY);
-    const isSessionUnlocked = sessionStorage.getItem(UNLOCK_SESSION_KEY) === "1";
-    setHasPin(Boolean(savedHash));
-    setUnlocked(Boolean(savedHash && isSessionUnlocked));
+    let active = true;
+    fetch("/api/admin/privateroom/pin", { cache: "no-store" })
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Gagal memeriksa PIN");
+        if (!active) return;
+        setHasPin(Boolean(data.configured));
+        setCanManagePin(Boolean(data.canManage));
+        setUnlocked(Boolean(data.unlocked));
+      })
+      .catch(() => {
+        if (active) setErrorMsg("GAGAL MENGHUBUNGI SERVER KEAMANAN");
+      })
+      .finally(() => { if (active) setReady(true); });
 
     try {
       const savedProfile = localStorage.getItem(AGENT_PROFILE_KEY);
@@ -136,7 +137,7 @@ export default function PrivateRoomPage() {
     } catch {
       // ignore
     }
-    setReady(true);
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
@@ -231,24 +232,14 @@ export default function PrivateRoomPage() {
     setPinInput((prev) => prev.slice(0, -1));
   }, []);
 
-  const recordAccessLog = useCallback((status) => {
-    fetch("/api/admin/privateroom/logs", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status }),
-    }).catch(() => {});
-  }, []);
-
   const grantAccess = useCallback(() => {
-    recordAccessLog("SUCCESS");
     setAccessGranted(true);
-    sessionStorage.setItem(UNLOCK_SESSION_KEY, "1");
     setTimeout(() => {
       setUnlocked(true);
       setAccessGranted(false);
       setPinInput("");
       setErrorMsg("");
-    }, 600);
+    }, 450);
   }, []);
 
   const handleSubmitPin = useCallback(async () => {
@@ -256,36 +247,36 @@ export default function PrivateRoomPage() {
       triggerError(`MINIMAL ${MIN_PIN_LEN} DIGIT CLEARANCE PIN`);
       return;
     }
-
-    if (!hasPin) {
-      if (setupStep === "create") {
+    try {
+      if (!hasPin && setupStep === "create") {
         setFirstPin(pinInput);
         setPinInput("");
         setSetupStep("confirm");
         return;
       }
-      if (pinInput !== firstPin) {
-        triggerError("PIN TIDAK COCOK — ULANGI SETUP");
+      if (!hasPin && pinInput !== firstPin) {
+        triggerError("KONFIRMASI PIN TIDAK COCOK");
         setPinInput("");
         setFirstPin("");
         setSetupStep("create");
         return;
       }
-      const hashed = await hashPin(pinInput);
-      localStorage.setItem(PIN_HASH_KEY, hashed);
+      const action = hasPin ? "verify" : "setup";
+      const res = await fetch("/api/admin/privateroom/pin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, pin: pinInput }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        triggerError(data.error || "PIN TIDAK DAPAT DIPROSES");
+        setPinInput("");
+        return;
+      }
       setHasPin(true);
       grantAccess();
-      return;
-    }
-
-    const savedHash = localStorage.getItem(PIN_HASH_KEY);
-    const enteredHash = await hashPin(pinInput);
-    if (enteredHash === savedHash) {
-      grantAccess();
-    } else {
-      recordAccessLog("FAILED");
-      triggerError("ACCESS DENIED — PIN TIDAK VALID");
-      setPinInput("");
+    } catch {
+      triggerError("SERVER KEAMANAN TIDAK DAPAT DIHUBUNGI");
     }
   }, [pinInput, hasPin, setupStep, firstPin, triggerError, grantAccess]);
 
@@ -301,8 +292,7 @@ export default function PrivateRoomPage() {
   }, [ready, unlocked, accessGranted, pinInput, handleDigit, handleBackspace, handleSubmitPin]);
 
   const handleLockdown = () => {
-    recordAccessLog("LOGOUT");
-    sessionStorage.removeItem(UNLOCK_SESSION_KEY);
+    fetch("/api/admin/privateroom/pin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "lock" }) }).catch(() => {});
     setUnlocked(false);
     setPinInput("");
     setErrorMsg("");
@@ -347,12 +337,6 @@ export default function PrivateRoomPage() {
   const handleChangePinSubmit = async (e) => {
     e.preventDefault();
     setPinModalError("");
-    const savedHash = localStorage.getItem(PIN_HASH_KEY);
-    const oldHash = await hashPin(oldPin);
-    if (oldHash !== savedHash) {
-      setPinModalError("PIN lama tidak sesuai.");
-      return;
-    }
     if (!/^\d{4,6}$/.test(newPin)) {
       setPinModalError("PIN baru harus 4–6 digit angka.");
       return;
@@ -361,7 +345,11 @@ export default function PrivateRoomPage() {
       setPinModalError("Konfirmasi PIN baru tidak cocok.");
       return;
     }
-    localStorage.setItem(PIN_HASH_KEY, await hashPin(newPin));
+    try {
+      const res = await fetch("/api/admin/privateroom/pin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "change", oldPin, newPin, confirmPin: confirmNewPin }) });
+      const data = await res.json();
+      if (!res.ok) { setPinModalError(data.error || "Gagal mengubah PIN."); return; }
+    } catch { setPinModalError("Server tidak dapat dihubungi."); return; }
     setChangePinOpen(false);
     setOldPin("");
     setNewPin("");
@@ -378,7 +366,7 @@ export default function PrivateRoomPage() {
       { label: "Buka Log Aktivitas (Admin Access Log)", icon: History, action: () => router.push("/dashboard/privateroom/logs") },
       { label: "Refresh Operational Telemetry", icon: RefreshCw, action: () => { fetchTelemetry(); setPaletteOpen(false); } },
       { label: "Edit Operator Identity", icon: Pencil, action: () => { setPaletteOpen(false); openEditIdModal(); } },
-      { label: "Ubah Clearance PIN", icon: ShieldCheck, action: () => { setPaletteOpen(false); setChangePinOpen(true); } },
+      ...(canManagePin ? [{ label: "Ubah Clearance PIN", icon: ShieldCheck, action: () => { setPaletteOpen(false); setChangePinOpen(true); } }] : []),
       { label: "Lockdown Private Room", icon: Lock, action: handleLockdown },
     ],
     [router, fetchTelemetry]
@@ -394,18 +382,14 @@ export default function PrivateRoomPage() {
     const title = accessGranted
       ? "ACCESS GRANTED"
       : !hasPin
-      ? setupStep === "create"
-        ? "INISIALISASI CLEARANCE PIN"
-        : "KONFIRMASI CLEARANCE PIN"
+      ? (setupStep === "create" ? "INISIALISASI CLEARANCE PIN" : "KONFIRMASI CLEARANCE PIN")
       : "SECURITY CLEARANCE GATE";
 
     const subtitle = accessGranted
       ? "Identitas terverifikasi. Membuka ruang komando..."
       : !hasPin
-      ? setupStep === "create"
-        ? "Tetapkan 4–6 digit kode otorisasi untuk mengamankan Private Room."
-        : "Masukkan ulang kode otorisasi Anda untuk aktivasi."
-      : "Akses tidak sah dicatat sistem. Masukkan kode otorisasi 4–6 digit.";
+      ? (canManagePin ? (setupStep === "create" ? "Buat PIN bersama 4–6 digit untuk seluruh administrator." : "Masukkan kembali PIN untuk mengonfirmasi.") : "Menunggu superadmin menginisialisasi PIN PrivateRoom.")
+      : "Masukkan PIN bersama untuk membuka PrivateRoom.";
 
     return (
       <div className={styles.commandShell}>
@@ -430,7 +414,11 @@ export default function PrivateRoomPage() {
               <p className={styles.lockSubtitle}>{subtitle}</p>
             </div>
 
-            <div className={styles.pinDotsRow}>
+            {!hasPin && !canManagePin ? (
+              <p className={styles.errorText}>Hubungi superadmin untuk membuat PIN bersama.</p>
+            ) : (
+              <>
+                <div className={styles.pinDotsRow}>
               {Array.from({ length: MAX_PIN_LEN }).map((_, idx) => (
                 <span
                   key={idx}
@@ -439,11 +427,11 @@ export default function PrivateRoomPage() {
                   }`}
                 />
               ))}
-            </div>
+                </div>
 
-            {errorMsg && <p className={`${styles.errorText} ${styles.mono}`}>{errorMsg}</p>}
+                {errorMsg && <p className={`${styles.errorText} ${styles.mono}`}>{errorMsg}</p>}
 
-            <div className={styles.numpad}>
+                <div className={styles.numpad}>
               {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((num) => (
                 <button key={num} type="button" className={`${styles.numBtn} ${styles.mono}`} onClick={() => handleDigit(num)}>
                   {num}
@@ -459,11 +447,13 @@ export default function PrivateRoomPage() {
                 type="button"
                 className={`${styles.numBtn} ${styles.submit}`}
                 onClick={handleSubmitPin}
-                disabled={pinInput.length < MIN_PIN_LEN}
+                disabled={pinInput.length < MIN_PIN_LEN || (!hasPin && !canManagePin)}
               >
                 <Check size={20} />
               </button>
-            </div>
+                </div>
+              </>
+            )}
 
             <p className={`${styles.pinHint} ${styles.mono}`}>INPUT KEYBOARD AKTIF // TEKAN ENTER</p>
           </div>
@@ -500,9 +490,9 @@ export default function PrivateRoomPage() {
           <button type="button" className={`${styles.cmdBtn} ${styles.mono}`} onClick={() => setPaletteOpen(true)}>
             <Search size={14} /> CTRL + K
           </button>
-          <button type="button" className={styles.cmdBtn} onClick={() => { setPinModalError(""); setChangePinOpen(true); }}>
+          {canManagePin && <button type="button" className={styles.cmdBtn} onClick={() => { setPinModalError(""); setChangePinOpen(true); }}>
             <ShieldCheck size={14} /> Ubah PIN
-          </button>
+          </button>}
           <button type="button" className={`${styles.cmdBtn} ${styles.lockdown} ${styles.mono}`} onClick={handleLockdown}>
             <Lock size={14} /> LOCKDOWN
           </button>

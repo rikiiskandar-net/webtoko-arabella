@@ -1,13 +1,6 @@
-import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import { ThemeProvider, ThemeScript } from "@/components/ThemeProvider";
-
-const googleFont = Plus_Jakarta_Sans({
-  variable: "--font-google",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
 
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || "https://www.arabella.web.id"),
@@ -126,7 +119,7 @@ export default function RootLayout({ children }) {
         <link rel="preconnect" href="https://stifhngmifzelwpwtabd.supabase.co" />
         <link rel="dns-prefetch" href="https://stifhngmifzelwpwtabd.supabase.co" />
       </head>
-      <body className={`${googleFont.variable}`}>
+      <body>
         <ThemeProvider>
           <AnalyticsTracker />
           <script
