@@ -414,7 +414,11 @@ export default function PrivateRoomPage() {
               <p className={styles.lockSubtitle}>{subtitle}</p>
             </div>
 
-            {!hasPin && !canManagePin ? <p className={styles.errorText}>Hubungi superadmin untuk membuat PIN bersama.</p> : <div className={styles.pinDotsRow}>
+            {!hasPin && !canManagePin ? (
+              <p className={styles.errorText}>Hubungi superadmin untuk membuat PIN bersama.</p>
+            ) : (
+              <>
+                <div className={styles.pinDotsRow}>
               {Array.from({ length: MAX_PIN_LEN }).map((_, idx) => (
                 <span
                   key={idx}
@@ -423,11 +427,11 @@ export default function PrivateRoomPage() {
                   }`}
                 />
               ))}
-            </div>
+                </div>
 
-            {errorMsg && <p className={`${styles.errorText} ${styles.mono}`}>{errorMsg}</p>}
+                {errorMsg && <p className={`${styles.errorText} ${styles.mono}`}>{errorMsg}</p>}
 
-            <div className={styles.numpad}>
+                <div className={styles.numpad}>
               {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((num) => (
                 <button key={num} type="button" className={`${styles.numBtn} ${styles.mono}`} onClick={() => handleDigit(num)}>
                   {num}
@@ -447,7 +451,9 @@ export default function PrivateRoomPage() {
               >
                 <Check size={20} />
               </button>
-            </div>
+                </div>
+              </>
+            )}
 
             <p className={`${styles.pinHint} ${styles.mono}`}>INPUT KEYBOARD AKTIF // TEKAN ENTER</p>
           </div>
