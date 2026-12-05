@@ -3,7 +3,7 @@ import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { getAuthSession } from "@/lib/auth";
-import { createPrivateRoomToken, PRIVATE_ROOM_COOKIE, privateRoomCookieOptions } from "@/lib/privateRoomAuth";
+import { createPrivateRoomToken, getPrivateRoomSession, PRIVATE_ROOM_COOKIE, privateRoomCookieOptions } from "@/lib/privateRoomAuth";
 
 export const dynamic = "force-dynamic";
 const PIN_PATTERN = /^\\d{4,6}$/;
@@ -65,11 +65,7 @@ export async function GET() {
   try {
     const admin = await getAuthSession();
     if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const [pin, token] = await Promise.all([
-      prisma.privateRoomPin.findUnique({ where: { id: "global" }, select: { id: true } }),
-      Promise.resolve(null),
-    ]);
-    const { getPrivateRoomSession } = await import("@/lib/privateRoomAuth");
+    const pin = await prisma.privateRoomPin.findUnique({ where: { id: "global" }, select: { id: true } });
     const unlocked = Boolean(await getPrivateRoomSession());
     return NextResponse.json({ configured: Boolean(pin), unlocked, canManage: admin.role === "superadmin" });
   } catch (error) {
@@ -131,6 +127,7 @@ export async function POST(req) {
     }
 
     if (action === "change") {
+      if (!(await getPrivateRoomSession())) return NextResponse.json({ error: "Buka PrivateRoom terlebih dahulu." }, { status: 403 });
       if (admin.role !== "superadmin") return NextResponse.json({ error: "Hanya superadmin yang dapat mengubah PIN bersama." }, { status: 403 });
       if (!PIN_PATTERN.test(String(body.newPin || ""))) return NextResponse.json({ error: "PIN baru harus 4–6 digit angka." }, { status: 400 });
       if (body.newPin !== body.confirmPin) return NextResponse.json({ error: "Konfirmasi PIN baru tidak cocok." }, { status: 400 });
