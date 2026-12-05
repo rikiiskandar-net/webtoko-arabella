@@ -93,6 +93,7 @@ export async function GET(req) {
     const admins = Array.from(new Set(allStatsLogs.map((l) => l.username)));
 
     return NextResponse.json({
+      canManageLogs: session.role === "superadmin",
       logs,
       totalCount,
       page,
@@ -145,5 +146,42 @@ export async function POST(req) {
   } catch (error) {
     console.error("AccessLog POST error:", error?.message || "Unknown");
     return NextResponse.json({ error: "Gagal mencatat log" }, { status: 500 });
+  }
+}
+
+
+export async function DELETE(req) {
+  try {
+    const session = await getPrivateRoomSession();
+    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (session.role !== "superadmin") {
+      return NextResponse.json({ error: "Hanya Superadmin yang dapat menghapus log." }, { status: 403 });
+    }
+
+    const body = await req.json().catch(() => ({}));
+    if (body.action === "delete-one") {
+      const id = String(body.id || "").trim();
+      if (!id) return NextResponse.json({ error: "ID log tidak valid." }, { status: 400 });
+      const result = await prisma.privateRoomAccessLog.deleteMany({ where: { id } });
+      if (!result.count) return NextResponse.json({ error: "Log tidak ditemukan." }, { status: 404 });
+      return NextResponse.json({ success: true, deletedCount: result.count });
+    }
+
+    if (body.action === "delete-older-than") {
+      const days = Number(body.days);
+      if (![30, 60, 90, 180, 365].includes(days)) {
+        return NextResponse.json({ error: "Rentang penghapusan tidak valid." }, { status: 400 });
+      }
+      const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+      const result = await prisma.privateRoomAccessLog.deleteMany({
+        where: { createdAt: { lt: cutoff } },
+      });
+      return NextResponse.json({ success: true, deletedCount: result.count, cutoff });
+    }
+
+    return NextResponse.json({ error: "Aksi penghapusan tidak dikenal." }, { status: 400 });
+  } catch (error) {
+    console.error("AccessLog DELETE error:", error?.message || "Unknown");
+    return NextResponse.json({ error: "Gagal menghapus log aktivitas." }, { status: 500 });
   }
 }
