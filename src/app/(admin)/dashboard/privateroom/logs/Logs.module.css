@@ -346,3 +346,27 @@
   color: #F8FAFC;
   word-break: break-all;
 }
+
+
+.dangerBtn,
+.deleteBtn {
+  border-color: rgba(248, 113, 113, 0.4);
+  background: rgba(127, 29, 29, 0.2);
+  color: #FCA5A5;
+}
+.dangerBtn:hover,
+.deleteBtn:hover {
+  border-color: #F87171;
+  background: rgba(127, 29, 29, 0.35);
+  color: #FFFFFF;
+}
+.cmdBtn:disabled,
+.detailBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.rowActions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
