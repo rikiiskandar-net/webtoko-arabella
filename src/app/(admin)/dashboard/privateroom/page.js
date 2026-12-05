@@ -65,6 +65,8 @@ export default function PrivateRoomPage() {
   const [ready, setReady] = useState(false);
   const [hasPin, setHasPin] = useState(false);
   const [canManagePin, setCanManagePin] = useState(false);
+  const [setupStep, setSetupStep] = useState("create");
+  const [firstPin, setFirstPin] = useState("");
   const [unlocked, setUnlocked] = useState(false);
   const [accessGranted, setAccessGranted] = useState(false);
 
@@ -246,6 +248,19 @@ export default function PrivateRoomPage() {
       return;
     }
     try {
+      if (!hasPin && setupStep === "create") {
+        setFirstPin(pinInput);
+        setPinInput("");
+        setSetupStep("confirm");
+        return;
+      }
+      if (!hasPin && pinInput !== firstPin) {
+        triggerError("KONFIRMASI PIN TIDAK COCOK");
+        setPinInput("");
+        setFirstPin("");
+        setSetupStep("create");
+        return;
+      }
       const action = hasPin ? "verify" : "setup";
       const res = await fetch("/api/admin/privateroom/pin", {
         method: "POST",
@@ -263,7 +278,7 @@ export default function PrivateRoomPage() {
     } catch {
       triggerError("SERVER KEAMANAN TIDAK DAPAT DIHUBUNGI");
     }
-  }, [pinInput, hasPin, triggerError, grantAccess]);
+  }, [pinInput, hasPin, setupStep, firstPin, triggerError, grantAccess]);
 
   useEffect(() => {
     if (!ready || unlocked || accessGranted) return;
@@ -367,13 +382,13 @@ export default function PrivateRoomPage() {
     const title = accessGranted
       ? "ACCESS GRANTED"
       : !hasPin
-      ? "INISIALISASI CLEARANCE PIN"
+      ? (setupStep === "create" ? "INISIALISASI CLEARANCE PIN" : "KONFIRMASI CLEARANCE PIN")
       : "SECURITY CLEARANCE GATE";
 
     const subtitle = accessGranted
       ? "Identitas terverifikasi. Membuka ruang komando..."
       : !hasPin
-      ? (canManagePin ? "Buat PIN bersama 4–6 digit untuk seluruh administrator." : "Menunggu superadmin menginisialisasi PIN PrivateRoom.")
+      ? (canManagePin ? (setupStep === "create" ? "Buat PIN bersama 4–6 digit untuk seluruh administrator." : "Masukkan kembali PIN untuk mengonfirmasi.") : "Menunggu superadmin menginisialisasi PIN PrivateRoom.")
       : "Masukkan PIN bersama untuk membuka PrivateRoom.";
 
     return (
