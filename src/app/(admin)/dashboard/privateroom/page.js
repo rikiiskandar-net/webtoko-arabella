@@ -126,7 +126,8 @@ export default function PrivateRoomPage() {
       })
       .catch(() => {
         if (active) setErrorMsg("GAGAL MENGHUBUNGI SERVER KEAMANAN");
-      });
+      })
+      .finally(() => { if (active) setReady(true); });
 
     try {
       const savedProfile = localStorage.getItem(AGENT_PROFILE_KEY);
@@ -136,7 +137,6 @@ export default function PrivateRoomPage() {
     } catch {
       // ignore
     }
-    setReady(true);
     return () => { active = false; };
   }, []);
 
