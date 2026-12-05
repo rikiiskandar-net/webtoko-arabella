@@ -53,7 +53,7 @@ export default function PortfolioPage() {
   };
 
   return (
-    <div className={`${styles.pageWrapper} ${outfit.className}`}>
+    <div className={styles.pageWrapper}>
       <div className={styles.aurora} />
       
       <motion.main 
