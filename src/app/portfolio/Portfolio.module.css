@@ -1,5 +1,6 @@
 /* Vibrant Bento Box Design */
 .pageWrapper {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   min-height: 100vh;
   background-color: #0F172A;
   color: #F8FAFC;
