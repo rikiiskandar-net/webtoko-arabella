@@ -2,7 +2,6 @@
 
 import { motion } from "framer-motion";
 import useEmblaCarousel from "embla-carousel-react";
-import { Outfit } from "next/font/google";
 import { 
   GithubLogo, 
   LinkedinLogo, 
@@ -25,7 +24,6 @@ import styles from "./Portfolio.module.css";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-const outfit = Outfit({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800", "900"] });
 
 export default function PortfolioPage() {
   const [mounted, setMounted] = useState(false);
@@ -36,7 +34,7 @@ export default function PortfolioPage() {
   }, []);
 
   if (!mounted) return (
-    <div className={`${styles.pageWrapper} ${outfit.className}`}>
+    <div className={styles.pageWrapper}>
       <div className={styles.aurora} />
     </div>
   );
