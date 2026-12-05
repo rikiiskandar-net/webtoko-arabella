@@ -93,10 +93,10 @@ export async function POST(req) {
       if (!PIN_PATTERN.test(String(body.pin || ""))) return NextResponse.json({ error: "PIN harus 4–6 digit angka." }, { status: 400 });
       const existing = await prisma.privateRoomPin.findUnique({ where: { id: "global" } });
       if (existing) return NextResponse.json({ error: "PIN sudah dibuat. Gunakan fitur ubah PIN." }, { status: 409 });
-      await prisma.privateRoomPin.create({
+      const createdPin = await prisma.privateRoomPin.create({
         data: { id: "global", pinHash: await bcrypt.hash(body.pin, 12), updatedBy: String(admin.id) },
       });
-      const token = await createPrivateRoomToken(admin);
+      const token = await createPrivateRoomToken(admin, createdPin.updatedAt);
       await writeLog(req, admin, "SUCCESS");
       const response = NextResponse.json({ success: true });
       response.cookies.set(PRIVATE_ROOM_COOKIE, token, privateRoomCookieOptions);
@@ -119,7 +119,7 @@ export async function POST(req) {
         return NextResponse.json({ error: locked ? "Terlalu banyak percobaan. Akses dikunci sementara." : "PIN tidak valid." }, { status: locked ? 429 : 401 });
       }
       await prisma.privateRoomPinAttempt.deleteMany({ where: { ipHash: key } });
-      const token = await createPrivateRoomToken(admin);
+      const token = await createPrivateRoomToken(admin, pinRecord.updatedAt);
       await writeLog(req, admin, "SUCCESS");
       const response = NextResponse.json({ success: true });
       response.cookies.set(PRIVATE_ROOM_COOKIE, token, privateRoomCookieOptions);
@@ -135,12 +135,12 @@ export async function POST(req) {
       if (!current || !(await bcrypt.compare(String(body.oldPin || ""), current.pinHash))) {
         return NextResponse.json({ error: "PIN lama tidak sesuai." }, { status: 401 });
       }
-      await prisma.privateRoomPin.update({
+      const updatedPin = await prisma.privateRoomPin.update({
         where: { id: "global" },
         data: { pinHash: await bcrypt.hash(body.newPin, 12), updatedBy: String(admin.id) },
       });
       await prisma.privateRoomPinAttempt.deleteMany({});
-      const token = await createPrivateRoomToken(admin);
+      const token = await createPrivateRoomToken(admin, updatedPin.updatedAt);
       const response = NextResponse.json({ success: true });
       response.cookies.set(PRIVATE_ROOM_COOKIE, token, privateRoomCookieOptions);
       return response;
