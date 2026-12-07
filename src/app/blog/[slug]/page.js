@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
-import styles from "../Blog.module.css";
+import ArticleDetailClient from "./ArticleDetailClient";
 
 export const dynamic = "force-dynamic";
 
@@ -20,10 +19,27 @@ export async function generateMetadata({ params }) {
   if (!post) {
     return { title: "Artikel Tidak Ditemukan | Arabella Journal" };
   }
+
   return {
     title: `${post.title} | Arabella Journal`,
     description: post.excerpt || post.title,
-    openGraph: post.coverImage ? { images: [post.coverImage] } : undefined,
+    alternates: {
+      canonical: `/blog/${post.slug}`,
+    },
+    openGraph: {
+      title: post.title,
+      description: post.excerpt || post.title,
+      type: "article",
+      publishedTime: post.createdAt.toISOString(),
+      modifiedTime: post.updatedAt.toISOString(),
+      images: post.coverImage ? [{ url: post.coverImage }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.excerpt || post.title,
+      images: post.coverImage ? [post.coverImage] : undefined,
+    },
   };
 }
 
@@ -35,51 +51,49 @@ export default async function BlogDetailPage({ params }) {
     notFound();
   }
 
+  let relatedPosts = [];
+  try {
+    relatedPosts = await prisma.blogPost.findMany({
+      where: {
+        published: true,
+        id: { not: post.id },
+        category: post.category,
+      },
+      orderBy: { createdAt: "desc" },
+      take: 3,
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        category: true,
+        coverImage: true,
+      },
+    });
+  } catch {
+    relatedPosts = [];
+  }
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.title,
+    description: post.excerpt || post.title,
+    image: post.coverImage || undefined,
+    datePublished: post.createdAt.toISOString(),
+    dateModified: post.updatedAt.toISOString(),
+    author: {
+      "@type": "Person",
+      name: post.authorName || "Arabella Journal",
+    },
+  };
+
   return (
-    <div className={styles.editorialShell}>
-      <header className={styles.masthead}>
-        <div className={styles.mastheadInner}>
-          <div>
-            <Link href="/blog" className={styles.brandTitle}>
-              Arabella Journal
-            </Link>
-            <div className={styles.brandSub}>Editorial • Resep • Cerita</div>
-          </div>
-          <Link href="/" className={styles.storeLink}>
-            Kembali ke Toko →
-          </Link>
-        </div>
-      </header>
-
-      <article className={styles.articleContainer}>
-        <Link href="/blog" className={styles.backBlog}>
-          ← Semua Artikel
-        </Link>
-
-        <div>
-          <span className={styles.catTag}>{post.category}</span>
-          <h1 className={styles.articleTitle}>{post.title}</h1>
-          <div className={styles.metaLine}>
-            Ditulis oleh <strong>{post.authorName}</strong> •{" "}
-            {new Date(post.createdAt).toLocaleDateString("id-ID", {
-              day: "2-digit",
-              month: "long",
-              year: "numeric",
-            })}
-          </div>
-        </div>
-
-        {post.coverImage && (
-          <div className={styles.articleCover}>
-            <img src={post.coverImage} alt={post.title} />
-          </div>
-        )}
-
-        <div
-          className={styles.articleBody}
-          dangerouslySetInnerHTML={{ __html: post.content || "" }}
-        />
-      </article>
-    </div>
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <ArticleDetailClient post={post} relatedPosts={relatedPosts} />
+    </>
   );
 }
