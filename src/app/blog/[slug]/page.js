@@ -20,25 +20,29 @@ export async function generateMetadata({ params }) {
     return { title: "Artikel Tidak Ditemukan | Arabella Journal" };
   }
 
+  const seoTitle = post.metaTitle || post.title;
+  const seoDesc = post.metaDescription || post.excerpt || post.title;
+  const seoImage = post.ogImage || post.coverImage;
+
   return {
-    title: `${post.title} | Arabella Journal`,
-    description: post.excerpt || post.title,
+    title: `${seoTitle} | Arabella Journal`,
+    description: seoDesc,
     alternates: {
-      canonical: `/blog/${post.slug}`,
+      canonical: post.canonicalUrl || `/blog/${post.slug}`,
     },
     openGraph: {
-      title: post.title,
-      description: post.excerpt || post.title,
+      title: seoTitle,
+      description: seoDesc,
       type: "article",
       publishedTime: post.createdAt.toISOString(),
       modifiedTime: post.updatedAt.toISOString(),
-      images: post.coverImage ? [{ url: post.coverImage }] : undefined,
+      images: seoImage ? [{ url: seoImage }] : undefined,
     },
     twitter: {
       card: "summary_large_image",
-      title: post.title,
-      description: post.excerpt || post.title,
-      images: post.coverImage ? [post.coverImage] : undefined,
+      title: seoTitle,
+      description: seoDesc,
+      images: seoImage ? [seoImage] : undefined,
     },
   };
 }

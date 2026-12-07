@@ -493,20 +493,29 @@ model PrivateRoomAccessLog {
 // ==========================================
 
 model BlogPost {
-  id         String   @id @default(uuid())
-  slug       String   @unique
-  title      String
-  excerpt    String   @default("") @db.Text
-  content    String   @default("") @db.Text
-  coverImage String   @default("")
-  category   String   @default("Artikel")
-  published  Boolean  @default(false)
-  authorName String   @default("Dapur Arabella")
-  views      Int      @default(0)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id              String    @id @default(uuid())
+  slug            String    @unique
+  title           String
+  excerpt         String    @default("") @db.Text
+  content         String    @default("") @db.Text
+  coverImage      String    @default("")
+  coverAlt        String    @default("")
+  category        String    @default("Artikel")
+  tags            String    @default("")
+  status          String    @default("draft") // "draft" | "published" | "scheduled" | "archived"
+  published       Boolean   @default(false)
+  scheduledAt     DateTime?
+  authorName      String    @default("Dapur Arabella")
+  metaTitle       String    @default("")
+  metaDescription String    @default("") @db.Text
+  canonicalUrl    String    @default("")
+  ogImage         String    @default("")
+  views           Int       @default(0)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   @@index([published])
+  @@index([status])
   @@index([category])
   @@index([createdAt])
 }
