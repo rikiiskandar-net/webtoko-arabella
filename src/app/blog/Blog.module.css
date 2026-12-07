@@ -1,0 +1,280 @@
+.editorialShell {
+  min-height: 100vh;
+  background-color: #FAF8F5;
+  color: #18181B;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.masthead {
+  border-bottom: 1px solid #E4E0D8;
+  background: rgba(250, 248, 245, 0.92);
+  backdrop-filter: blur(10px);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.mastheadInner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.brandTitle {
+  font-family: Georgia, Cambria, "Times New Roman", serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #18181B;
+  text-decoration: none;
+}
+
+.brandSub {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #B45309;
+  font-weight: 700;
+}
+
+.storeLink {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #18181B;
+  text-decoration: none;
+  padding: 0.45rem 0.9rem;
+  border-radius: 9999px;
+  border: 1px solid #D6D3CD;
+  transition: all 0.16s ease;
+}
+
+.storeLink:hover {
+  background: #18181B;
+  color: #FAF8F5;
+  border-color: #18181B;
+}
+
+.mainContainer {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+.heroIntro {
+  border-bottom: 2px solid #18181B;
+  padding-bottom: 1.5rem;
+  margin-bottom: 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.heroIntro h1 {
+  font-family: Georgia, Cambria, "Times New Roman", serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin: 0;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.heroIntro p {
+  margin: 0.45rem 0 0;
+  color: #52525B;
+  max-width: 520px;
+  font-size: 0.96rem;
+}
+
+.featuredCard {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 1.75rem;
+  margin-bottom: 2.5rem;
+  padding-bottom: 2.25rem;
+  border-bottom: 1px solid #E4E0D8;
+  text-decoration: none;
+  color: inherit;
+}
+
+.featuredImage {
+  width: 100%;
+  height: 340px;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: #EAE6DF;
+}
+
+.featuredImage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.featuredContent {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.catTag {
+  display: inline-block;
+  width: fit-content;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #B45309;
+}
+
+.featuredContent h2 {
+  font-family: Georgia, Cambria, "Times New Roman", serif;
+  font-size: 1.85rem;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.featuredContent p {
+  margin: 0;
+  color: #52525B;
+  line-height: 1.65;
+}
+
+.metaLine {
+  font-size: 0.8rem;
+  color: #71717A;
+}
+
+.postsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.75rem;
+}
+
+.postCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.16s ease;
+}
+
+.postCard:hover {
+  transform: translateY(-3px);
+}
+
+.cardThumb {
+  width: 100%;
+  height: 200px;
+  border-radius: 0.65rem;
+  overflow: hidden;
+  background: #EAE6DF;
+}
+
+.cardThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.postCard h3 {
+  font-family: Georgia, Cambria, "Times New Roman", serif;
+  font-size: 1.25rem;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.postCard p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #52525B;
+  line-height: 1.55;
+}
+
+/* Article Detail Page */
+.articleContainer {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2.25rem 1.25rem 4.5rem;
+}
+
+.backBlog {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #52525B;
+  text-decoration: none;
+  margin-bottom: 1.5rem;
+}
+
+.backBlog:hover {
+  color: #18181B;
+}
+
+.articleTitle {
+  font-family: Georgia, Cambria, "Times New Roman", serif;
+  font-size: clamp(1.9rem, 4vw, 2.75rem);
+  line-height: 1.18;
+  margin: 0.5rem 0 0.85rem;
+}
+
+.articleCover {
+  width: 100%;
+  max-height: 440px;
+  border-radius: 0.85rem;
+  overflow: hidden;
+  margin: 1.5rem 0 2rem;
+  background: #EAE6DF;
+}
+
+.articleCover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.articleBody {
+  font-size: 1.05rem;
+  line-height: 1.85;
+  color: #27272A;
+}
+
+.articleBody h1,
+.articleBody h2 {
+  font-family: Georgia, Cambria, "Times New Roman", serif;
+  margin: 1.75rem 0 0.75rem;
+}
+
+.articleBody blockquote {
+  margin: 1.25rem 0;
+  padding: 0.75rem 1.25rem;
+  border-left: 3px solid #B45309;
+  background: #F3EFE8;
+  font-style: italic;
+}
+
+.emptyState {
+  padding: 3.5rem 1.5rem;
+  text-align: center;
+  color: #71717A;
+  border: 1px dashed #D6D3CD;
+  border-radius: 0.85rem;
+}
+
+@media (max-width: 768px) {
+  .featuredCard {
+    grid-template-columns: 1fr;
+  }
+
+  .featuredImage {
+    height: 220px;
+  }
+}

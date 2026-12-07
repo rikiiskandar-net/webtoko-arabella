@@ -29,6 +29,7 @@ function AdminSidebar({ pathname, router, isSidebarCollapsed, onToggleCollapse }
       items: [
         { name: "Banner", href: "/dashboard/banners", icon: ImageIcon },
         { name: "Galeri Media", href: "/dashboard/media", icon: FolderOpen },
+        { name: "Blog / Artikel", href: "/dashboard/blog", icon: BookOpen },
         { name: "Tentang Kami", href: "/dashboard/about", icon: Info },
       ]
     },

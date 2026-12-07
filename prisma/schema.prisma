@@ -487,3 +487,26 @@ model PrivateRoomAccessLog {
   @@index([createdAt])
   @@index([username])
 }
+
+// ==========================================
+// BLOG / ARTIKEL (arabella.web.id/blog)
+// ==========================================
+
+model BlogPost {
+  id         String   @id @default(uuid())
+  slug       String   @unique
+  title      String
+  excerpt    String   @default("") @db.Text
+  content    String   @default("") @db.Text
+  coverImage String   @default("")
+  category   String   @default("Artikel")
+  published  Boolean  @default(false)
+  authorName String   @default("Dapur Arabella")
+  views      Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([published])
+  @@index([category])
+  @@index([createdAt])
+}
